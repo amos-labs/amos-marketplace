@@ -63,7 +63,7 @@ test("catalog library returns all commercial apps and micro-businesses with impl
   assert.ok(matched.some((m) => m.slug === "law-firm-matter-kit"));
 });
 
-test("mergeNuvolaCatalog updates existing Nuvola listings and appends newly published ones", async () => {
+test("mergeNuvolaCatalog updates existing Nuvola listings (including live pricing) and appends newly published ones", async () => {
   const { getCommercialCatalog, mergeNuvolaCatalog } = await import(
     "../src/lib/catalog.ts"
   );
@@ -73,10 +73,19 @@ test("mergeNuvolaCatalog updates existing Nuvola listings and appends newly publ
       slug: "promo_prep",
       name: "Promotional Exam Prep Coach",
       tier: "paid",
-      member_monthly_price_cents: 1900,
-      monthly_price_cents: 7900,
+      billing_model: "both",
+      member_monthly_price_cents: 2400,
+      monthly_price_cents: 9900,
       launchable: true,
       agent_card_url: "https://promo.amoslabs.com/.well-known/agent.json",
+    },
+    {
+      slug: "audit_pack",
+      name: "Chief & Training Coordinator Audit Pack",
+      tier: "free",
+      billing_model: "free",
+      monthly_price_cents: 0,
+      member_monthly_price_cents: 0,
     },
     {
       slug: "brand_new_creator_addon",
@@ -95,15 +104,115 @@ test("mergeNuvolaCatalog updates existing Nuvola listings and appends newly publ
   assert.ok(promo);
   assert.equal(promo.status, "live");
   assert.equal(promo.source, "nuvola-sync");
+  assert.equal(promo.pricingLabel, "$24/mo member · $99/mo academy");
   assert.equal(
     promo.agentCardUrl,
     "https://promo.amoslabs.com/.well-known/agent.json",
   );
 
+  const audit = merged.find((i) => i.slug === "nuvola-audit-pack");
+  assert.ok(audit);
+  assert.equal(audit.pricingLabel, "Free");
+
   const appended = merged.find((i) => i.slug === "nuvola-brand-new-creator-addon");
   assert.ok(appended);
   assert.equal(appended.source, "nuvola-sync");
   assert.equal(appended.pricingLabel, "$15/mo member");
+});
+
+test("mergeAmosOfferings matches by marketplace_slug or app_slug and updates pricing, checkout, promoBadge, landingPageUrl, and liveAppUrl", async () => {
+  const { getCommercialCatalog, mergeAmosOfferings } = await import(
+    "../src/lib/catalog.ts"
+  );
+  const base = getCommercialCatalog();
+  const merged = mergeAmosOfferings(base, [
+    {
+      app_slug: "amos-law-intake",
+      marketplace_slug: "law-firm-matter-kit",
+      pricing_label: "$129/mo launch special",
+      checkout_url: "https://buy.stripe.com/live-law-promo",
+      promo_badge: "Launch Special · Save 15%",
+      landing_page_url: "https://platform.custom.amoslabs.com/s/law-intake-desk",
+      live_app_url: "https://law-live.custom.amoslabs.com",
+    },
+    {
+      app_slug: "amos-rfp-radar",
+      pricing_label: "$179/mo early bird",
+      checkout_url: "https://buy.stripe.com/live-rfp-promo",
+      promo_badge: null,
+      landing_page_url: "https://platform.custom.amoslabs.com/s/rfp-radar",
+      live_app_url: "https://rfp-live.custom.amoslabs.com",
+    },
+  ]);
+
+  const law = merged.find((i) => i.slug === "law-firm-matter-kit");
+  assert.ok(law);
+  assert.equal(law.pricingLabel, "$129/mo launch special");
+  assert.equal(law.checkoutUrl, "https://buy.stripe.com/live-law-promo");
+  assert.equal(law.promoBadge, "Launch Special · Save 15%");
+  assert.equal(
+    law.landingPageUrl,
+    "https://platform.custom.amoslabs.com/s/law-intake-desk",
+  );
+  assert.equal(law.liveAppUrl, "https://law-live.custom.amoslabs.com");
+  assert.equal(law.source, "amos-offerings-sync");
+
+  const rfp = merged.find((i) => i.slug === "amos-rfp-radar");
+  assert.ok(rfp);
+  assert.equal(rfp.pricingLabel, "$179/mo early bird");
+  assert.equal(rfp.promoBadge, null);
+  assert.equal(
+    rfp.landingPageUrl,
+    "https://platform.custom.amoslabs.com/s/rfp-radar",
+  );
+});
+
+test("getSyncedCommercialCatalog fetches both feeds in parallel with graceful fallback when one fails", async (t) => {
+  const { getSyncedCommercialCatalog } = await import("../src/lib/catalog.ts");
+
+  const originalNuvola = process.env.NUVOLA_CATALOG_URL;
+  const originalOfferings = process.env.AMOS_OFFERINGS_URL;
+  process.env.NUVOLA_CATALOG_URL = "https://nuvola.test/catalog.json";
+  process.env.AMOS_OFFERINGS_URL = "https://offerings.test/offerings.json";
+  t.after(() => {
+    if (originalNuvola === undefined) delete process.env.NUVOLA_CATALOG_URL;
+    else process.env.NUVOLA_CATALOG_URL = originalNuvola;
+    if (originalOfferings === undefined) delete process.env.AMOS_OFFERINGS_URL;
+    else process.env.AMOS_OFFERINGS_URL = originalOfferings;
+  });
+
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const href = String(url);
+    if (href.includes("nuvola.test")) {
+      throw new Error("Nuvola temporarily unreachable");
+    }
+    if (href.includes("offerings.test")) {
+      return Response.json({
+        offerings: [
+          {
+            app_slug: "amos-invoice-recovery",
+            marketplace_slug: "amos-invoice-recovery",
+            pricing_label: "$79/mo spring promo",
+            promo_badge: "Spring Cash-Flow Promo",
+            landing_page_url:
+              "https://platform.custom.amoslabs.com/s/invoice-recovery-desk",
+          },
+        ],
+      });
+    }
+    throw new Error(`Unexpected URL ${href}`);
+  });
+
+  const synced = await getSyncedCommercialCatalog();
+  assert.ok(synced.length >= 14);
+  const invoice = synced.find((i) => i.slug === "amos-invoice-recovery");
+  assert.ok(invoice);
+  assert.equal(invoice.pricingLabel, "$79/mo spring promo");
+  assert.equal(invoice.promoBadge, "Spring Cash-Flow Promo");
+  assert.equal(
+    invoice.landingPageUrl,
+    "https://platform.custom.amoslabs.com/s/invoice-recovery-desk",
+  );
 });
 
 test("catalog env override falls back safely on malformed JSON", async (t) => {
