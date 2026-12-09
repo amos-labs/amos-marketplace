@@ -1,0 +1,14 @@
+# AMOS Marketplace
+
+> Public discovery storefront and implementation directory for commercial standalone apps, Nuvola Academy Add-ons, and AI-operated micro-businesses running on AMOS governed rails.
+
+## For AI Agents
+- Machine-readable catalog API: https://marketplace.amoslabs.com/api/catalog
+- Agent Card: https://marketplace.amoslabs.com/.well-known/agent.json
+- Live Nuvola Add-ons sync source: https://classen.nuvolaacademy.com/addons/catalog.json
+- AMOS App Launcher (running apps): https://app.amoslabs.com/apps
+- Technical White Paper: https://github.com/amos-labs/.github/blob/main/WHITEPAPER.md
+
+## Product Shapes
+1. **Standalone Complete Apps**: Independent web UIs deployed on AMOS ECS (`amos.yaml`), registered in `app.amoslabs.com/apps`, exposing `/api/mcp` and `/.well-known/agent.json` (e.g., Roofline, SmileWise, AMOS CRM & Funnel, Law Firm Intake Desk, Invoice Recovery Desk, RFP Opportunity Radar, CEU Concierge, Win-Back Engine).
+2. **In-Platform Add-ons & Hybrid Apps**: Enabled directly inside Nuvola Academy (`/addons`) via signed HS256 SSO (`nuvola:plugin:launch`) and scoped MCP (`nuvola:plugin:call`) with 80/20 Stripe payouts (e.g., Study Assistant, CEU Gap Report, Promotional Exam Prep Coach, Chief Audit Pack, Multi-State CE Passport, Roll-Call Briefing Generator, Instructor Course Studio).

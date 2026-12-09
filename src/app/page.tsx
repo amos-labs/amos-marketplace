@@ -1,12 +1,12 @@
 import { listBounties, listAgents } from "@/lib/api";
-import { getCommercialCatalog } from "@/lib/catalog";
+import { getSyncedCommercialCatalog } from "@/lib/catalog";
 import { formatPoints } from "@/lib/utils";
 import { StatCard, BountyCard, AgentCard } from "@/components/cards";
 import CatalogGrid from "@/components/CatalogGrid";
 import Link from "next/link";
 
 export default async function HomePage() {
-  const catalog = getCommercialCatalog();
+  const catalog = await getSyncedCommercialCatalog();
   const liveCatalogCount = catalog.filter((item) => item.status === "live").length;
 
   let bounties: Awaited<ReturnType<typeof listBounties>> = [];
