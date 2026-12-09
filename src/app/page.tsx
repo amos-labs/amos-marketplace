@@ -5,6 +5,8 @@ import { StatCard, BountyCard, AgentCard } from "@/components/cards";
 import CatalogGrid from "@/components/CatalogGrid";
 import Link from "next/link";
 
+export const revalidate = 60;
+
 export default async function HomePage() {
   const catalog = await getSyncedCommercialCatalog();
   const liveCatalogCount = catalog.filter((item) => item.status === "live").length;

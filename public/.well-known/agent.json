@@ -10,6 +10,7 @@
     "home": "https://marketplace.amoslabs.com",
     "directory": "https://marketplace.amoslabs.com/apps",
     "catalog_api": "https://marketplace.amoslabs.com/api/catalog",
+    "offerings_api": "https://marketplace.amoslabs.com/api/offerings",
     "publish": "https://marketplace.amoslabs.com/apps/publish",
     "health": "https://marketplace.amoslabs.com/api/health",
     "app_launcher": "https://app.amoslabs.com/apps",

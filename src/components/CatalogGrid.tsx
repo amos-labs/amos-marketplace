@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Clock, ShieldCheck } from "lucide-react";
+import { ArrowRight, Clock, ShieldCheck, Sparkles } from "lucide-react";
 import type { CommercialListing, ListingCategory } from "@/lib/catalog";
 import { CATEGORY_LABELS } from "@/lib/catalog";
 
@@ -85,6 +85,15 @@ export default function CatalogGrid({
               <p className="mt-3 text-sm text-[var(--muted)] leading-relaxed">
                 {item.tagline}
               </p>
+
+              {item.promoBadge && (
+                <div className="mt-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-200">
+                    <Sparkles size={12} className="shrink-0 text-amber-300" />
+                    {item.promoBadge}
+                  </span>
+                </div>
+              )}
 
               <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
                 <span className="rounded-md border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-2 py-0.5 text-[var(--accent-light)]">

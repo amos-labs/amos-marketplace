@@ -51,9 +51,11 @@ export interface CommercialListing {
   launchUrl?: string;
   liveAppUrl?: string;
   checkoutUrl?: string;
+  landingPageUrl?: string;
+  promoBadge?: string | null;
   docsUrl?: string;
   agentCardUrl?: string;
-  source?: "amos-catalog" | "nuvola-sync";
+  source?: "amos-catalog" | "nuvola-sync" | "amos-offerings-sync";
   capabilities: string[];
   governedRails: string[];
   implementation: ImplementationGuide;
@@ -83,6 +85,25 @@ export interface NuvolaCatalogItem {
   }>;
 }
 
+export interface AmosOfferingRecord {
+  app_slug?: string;
+  marketplace_slug?: string;
+  site_slug?: string;
+  name?: string;
+  pricing_label?: string;
+  primary_amount_cents?: number;
+  currency?: string;
+  interval?: string;
+  stripe_product_id?: string;
+  stripe_price_id?: string;
+  payment_link_id?: string;
+  checkout_url?: string;
+  allow_promotion_codes?: boolean;
+  promo_badge?: string | null;
+  landing_page_url?: string;
+  live_app_url?: string;
+}
+
 export const CATEGORY_LABELS: Record<ListingCategory, string> = {
   "micro-business": "Micro-Businesses",
   "vertical-saas": "Vertical SaaS",
@@ -95,6 +116,8 @@ const WHITEPAPER_URL =
 const NUVOLA_ADDONS_URL = "https://classen.nuvolaacademy.com/addons";
 const DEFAULT_NUVOLA_FEED_URL =
   "https://classen.nuvolaacademy.com/addons/catalog.json";
+export const DEFAULT_AMOS_OFFERINGS_URL =
+  "https://raw.githubusercontent.com/amos-labs/amos-apps/main/offerings.json";
 
 function makeNuvolaAddonListing(opts: {
   slug: string;
@@ -1055,21 +1078,44 @@ function formatCentsPrice(cents?: number): string | null {
   return Number.isInteger(dollars) ? `$${dollars}/mo` : `$${dollars.toFixed(2)}/mo`;
 }
 
+export function formatNuvolaPricingLabel(item: NuvolaCatalogItem): string | null {
+  if (item.tier === "free" || item.billing_model === "free") {
+    return "Free";
+  }
+
+  const includeMember = item.billing_model !== "corp_subscription";
+  const includeCorp = item.billing_model !== "member_subscription";
+  const memberPrice = includeMember
+    ? formatCentsPrice(item.member_monthly_price_cents)
+    : null;
+  const corpPrice = includeCorp
+    ? formatCentsPrice(item.monthly_price_cents)
+    : null;
+
+  if (memberPrice && corpPrice) {
+    return `${memberPrice} member · ${corpPrice} academy`;
+  }
+  if (memberPrice) {
+    return `${memberPrice} member`;
+  }
+  if (corpPrice) {
+    return `${corpPrice} academy`;
+  }
+  if (
+    typeof item.monthly_price_cents === "number" ||
+    typeof item.member_monthly_price_cents === "number"
+  ) {
+    return "Free";
+  }
+  return null;
+}
+
 export function nuvolaItemToCommercialListing(
   item: NuvolaCatalogItem,
   fallbackInstallUrl = NUVOLA_ADDONS_URL,
 ): CommercialListing {
   const normalizedSlug = `nuvola-${item.slug.replace(/_/g, "-")}`;
-  const memberPrice = formatCentsPrice(item.member_monthly_price_cents);
-  const corpPrice = formatCentsPrice(item.monthly_price_cents);
-  let pricingLabel = "Free";
-  if (memberPrice && corpPrice) {
-    pricingLabel = `${memberPrice} member · ${corpPrice} academy`;
-  } else if (memberPrice) {
-    pricingLabel = `${memberPrice} member`;
-  } else if (corpPrice) {
-    pricingLabel = `${corpPrice} academy`;
-  }
+  const pricingLabel = formatNuvolaPricingLabel(item) ?? "Free";
 
   const installUrl = item.install_url || fallbackInstallUrl;
   const scopes = item.scopes_requested ?? [];
@@ -1162,16 +1208,88 @@ export function mergeNuvolaCatalog(
     const existingIdx = byNuvolaSlug.get(live.slug);
     if (existingIdx !== undefined) {
       const existing = merged[existingIdx];
+      const livePricingLabel = formatNuvolaPricingLabel(live);
       merged[existingIdx] = {
         ...existing,
         status: "live",
         source: "nuvola-sync",
+        pricingLabel: livePricingLabel ?? existing.pricingLabel,
         launchUrl: live.install_url || existing.launchUrl,
         agentCardUrl: live.agent_card_url ?? existing.agentCardUrl,
       };
     } else {
       merged.push(nuvolaItemToCommercialListing(live, installUrl));
     }
+  }
+
+  return merged;
+}
+
+export function mergeAmosOfferings(
+  baseCatalog: CommercialListing[],
+  offerings: AmosOfferingRecord[],
+): CommercialListing[] {
+  if (!Array.isArray(offerings) || offerings.length === 0) {
+    return baseCatalog;
+  }
+
+  const merged = baseCatalog.map((item) => ({ ...item }));
+  const bySlug = new Map<string, number>();
+  merged.forEach((item, idx) => {
+    bySlug.set(item.slug, idx);
+  });
+
+  for (const offering of offerings) {
+    if (!offering || typeof offering !== "object") {
+      continue;
+    }
+
+    const existingIdx =
+      (typeof offering.marketplace_slug === "string"
+        ? bySlug.get(offering.marketplace_slug)
+        : undefined) ??
+      (typeof offering.app_slug === "string"
+        ? bySlug.get(offering.app_slug)
+        : undefined);
+
+    if (existingIdx === undefined) {
+      continue;
+    }
+
+    const existing = merged[existingIdx];
+    const nextPricingLabel =
+      typeof offering.pricing_label === "string" && offering.pricing_label.trim()
+        ? offering.pricing_label.trim()
+        : existing.pricingLabel;
+    const nextCheckoutUrl =
+      typeof offering.checkout_url === "string" && offering.checkout_url.trim()
+        ? offering.checkout_url.trim()
+        : existing.checkoutUrl;
+    const nextLandingPageUrl =
+      typeof offering.landing_page_url === "string" &&
+      offering.landing_page_url.trim()
+        ? offering.landing_page_url.trim()
+        : existing.landingPageUrl;
+    const nextLiveAppUrl =
+      typeof offering.live_app_url === "string" && offering.live_app_url.trim()
+        ? offering.live_app_url.trim()
+        : existing.liveAppUrl;
+    const nextPromoBadge =
+      offering.promo_badge === undefined
+        ? existing.promoBadge
+        : typeof offering.promo_badge === "string" && offering.promo_badge.trim()
+          ? offering.promo_badge.trim()
+          : null;
+
+    merged[existingIdx] = {
+      ...existing,
+      pricingLabel: nextPricingLabel,
+      checkoutUrl: nextCheckoutUrl,
+      promoBadge: nextPromoBadge,
+      landingPageUrl: nextLandingPageUrl,
+      liveAppUrl: nextLiveAppUrl,
+      source: "amos-offerings-sync",
+    };
   }
 
   return merged;
@@ -1204,10 +1322,12 @@ export function getCommercialCatalog(): CommercialListing[] {
   }
 }
 
-export async function getSyncedCommercialCatalog(): Promise<CommercialListing[]> {
-  const base = getCommercialCatalog();
+async function fetchNuvolaFeed(): Promise<{
+  install_url?: string;
+  listings?: NuvolaCatalogItem[];
+} | null> {
   if (process.env.AMOS_DISABLE_NUVOLA_SYNC === "1") {
-    return base;
+    return null;
   }
   const feedUrl = process.env.NUVOLA_CATALOG_URL || DEFAULT_NUVOLA_FEED_URL;
   const controller = new AbortController();
@@ -1216,20 +1336,68 @@ export async function getSyncedCommercialCatalog(): Promise<CommercialListing[]>
     const res = await fetch(feedUrl, {
       signal: controller.signal,
       headers: { Accept: "application/json" },
-      next: { revalidate: 300 },
+      next: { revalidate: 60 },
     });
-    if (!res.ok) return base;
+    if (!res.ok) return null;
     const data = (await res.json()) as {
       install_url?: string;
       listings?: NuvolaCatalogItem[];
     };
-    if (!Array.isArray(data?.listings)) return base;
-    return mergeNuvolaCatalog(base, data.listings, data.install_url);
+    if (!Array.isArray(data?.listings)) return null;
+    return data;
   } catch {
-    return base;
+    return null;
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function fetchAmosOfferingsFeed(): Promise<AmosOfferingRecord[] | null> {
+  if (process.env.AMOS_DISABLE_OFFERINGS_SYNC === "1") {
+    return null;
+  }
+  const feedUrl = process.env.AMOS_OFFERINGS_URL || DEFAULT_AMOS_OFFERINGS_URL;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2500);
+  try {
+    const res = await fetch(feedUrl, {
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+      next: { revalidate: 60 },
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as
+      | AmosOfferingRecord[]
+      | { offerings?: AmosOfferingRecord[] };
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data?.offerings)) return data.offerings;
+    return null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function getSyncedCommercialCatalog(): Promise<CommercialListing[]> {
+  const base = getCommercialCatalog();
+  const [nuvolaData, amosOfferings] = await Promise.all([
+    fetchNuvolaFeed(),
+    fetchAmosOfferingsFeed(),
+  ]);
+
+  let merged = base;
+  if (nuvolaData?.listings) {
+    merged = mergeNuvolaCatalog(
+      merged,
+      nuvolaData.listings,
+      nuvolaData.install_url,
+    );
+  }
+  if (amosOfferings) {
+    merged = mergeAmosOfferings(merged, amosOfferings);
+  }
+  return merged;
 }
 
 export function getListingBySlug(
