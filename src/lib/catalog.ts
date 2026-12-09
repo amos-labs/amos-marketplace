@@ -49,6 +49,7 @@ export interface CommercialListing {
   pricingLabel: string;
   billingModel: string;
   launchUrl?: string;
+  liveAppUrl?: string;
   checkoutUrl?: string;
   docsUrl?: string;
   agentCardUrl?: string;
@@ -106,6 +107,7 @@ function makeNuvolaAddonListing(opts: {
   productShape: ProductShape;
   status: ListingStatus;
   audience: string;
+  liveAppUrl: string;
   scopes: string[];
   mcpTools: string[];
   examplePrompt: string;
@@ -125,6 +127,8 @@ function makeNuvolaAddonListing(opts: {
     pricingLabel: opts.pricingLabel,
     billingModel: "Nuvola Stripe Checkout · 80/20 Creator Ledger",
     launchUrl: NUVOLA_ADDONS_URL,
+    liveAppUrl: opts.liveAppUrl,
+    agentCardUrl: `${opts.liveAppUrl}/.well-known/agent.json`,
     docsUrl: WHITEPAPER_URL,
     source: "amos-catalog",
     capabilities: opts.capabilities,
@@ -141,9 +145,22 @@ function makeNuvolaAddonListing(opts: {
         "Active Classen-Buck or Nuvola Academy login",
         `Granted read/write scopes: ${opts.scopes.join(", ")}`,
       ],
-      primaryActionLabel: "Enable in Nuvola Add-ons",
-      primaryActionUrl: NUVOLA_ADDONS_URL,
+      primaryActionLabel: "Try Live Preview",
+      primaryActionUrl: opts.liveAppUrl,
       methods: [
+        {
+          id: "live-preview",
+          label: "Try Live App Now",
+          summary:
+            "Open the live hosted workspace directly in interactive Demo/Preview mode, or launch via signed HS256 SSO from your Nuvola Academy Add-ons tab.",
+          steps: [
+            `Open the live workspace at ${opts.liveAppUrl} to test the full interactive UI immediately.`,
+            "To connect to your real Nuvola Academy roster/courses, enable this add-on inside Nuvola Academy (/addons).",
+            "Nuvola hands off a signed HS256 SSO token to /nuvola/launch with zero separate password.",
+          ],
+          actionLabel: "Open Live App",
+          actionUrl: opts.liveAppUrl,
+        },
         {
           id: "nuvola-install",
           label: "Enable in Nuvola Academy",
@@ -163,11 +180,13 @@ function makeNuvolaAddonListing(opts: {
           summary: `Exposes scoped MCP tools (${opts.mcpTools.join(", ")}) directly to Ask Nuvola and AMOS MCP clients.`,
           steps: [
             "Enable this add-on in your Nuvola Academy Add-ons catalog.",
-            "Ask Nuvola or any connected AMOS agent discovers the tools via /.well-known/agent.json and /api/nuvola/mcp.",
+            `Ask Nuvola or any connected AMOS agent discovers the tools via ${opts.liveAppUrl}/.well-known/agent.json and /api/nuvola/mcp.`,
             "Every write or outbound action stays inside the human approval queue with a SHA-256 audit receipt.",
           ],
           snippetTitle: "Example Ask Nuvola / AI prompt",
           snippet: opts.examplePrompt,
+          actionLabel: "Inspect Agent Card (agent.json)",
+          actionUrl: `${opts.liveAppUrl}/.well-known/agent.json`,
         },
       ],
     },
@@ -321,8 +340,9 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     builder: "Nuvola Networks",
     pricingLabel: "$19/mo member · $79/mo agency",
     productShape: "hybrid",
-    status: "beta",
+    status: "live",
     audience: "Peace officers preparing for promotion & agency training divisions",
+    liveAppUrl: "https://amos-labs-nuvola-promo-prep.custom.amoslabs.com",
     scopes: ["members.read", "courses.read", "member_data.write"],
     mcpTools: ["get_promo_readiness", "generate_mock_quiz", "record_exam_attempt"],
     examplePrompt:
@@ -349,8 +369,9 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     builder: "Nuvola Networks",
     pricingLabel: "$49/mo per agency",
     productShape: "nuvola-addon",
-    status: "beta",
+    status: "live",
     audience: "Police Chiefs, Sheriffs, and department Training Coordinators",
+    liveAppUrl: "https://amos-labs-nuvola-audit-pack.custom.amoslabs.com",
     scopes: ["members.read", "courses.read", "compliance.read"],
     mcpTools: [
       "get_agency_compliance_summary",
@@ -381,8 +402,9 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     builder: "Nuvola Networks",
     pricingLabel: "$9/mo member · $29 filing packet",
     productShape: "hybrid",
-    status: "beta",
+    status: "live",
     audience: "Multi-state peace officers & lateral transfers",
+    liveAppUrl: "https://amos-labs-nuvola-ce-passport.custom.amoslabs.com",
     scopes: ["members.read", "courses.read", "compliance.read"],
     mcpTools: [
       "check_state_reciprocity",
@@ -413,8 +435,9 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     builder: "Nuvola Networks",
     pricingLabel: "$29/mo supervisor · $79/mo department",
     productShape: "nuvola-addon",
-    status: "beta",
+    status: "live",
     audience: "Patrol Sergeants, FTOs, and Training Coordinators",
+    liveAppUrl: "https://amos-labs-nuvola-roll-call.custom.amoslabs.com",
     scopes: ["members.read", "courses.read", "member_data.write"],
     mcpTools: [
       "list_roll_call_briefings",
@@ -445,8 +468,9 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     builder: "Nuvola Networks",
     pricingLabel: "$19/mo instructor · Free for active Pool SMEs",
     productShape: "hybrid",
-    status: "beta",
+    status: "live",
     audience: "Law enforcement SMEs & Nuvola Instructor Pool contributors",
+    liveAppUrl: "https://amos-labs-nuvola-instructor-studio.custom.amoslabs.com",
     scopes: ["courses.read", "member_data.write"],
     mcpTools: [
       "get_course_demand_radar",
@@ -479,7 +503,10 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     builder: "AMOS Labs",
     pricingLabel: "$199/mo growth · $399/mo GovCon",
     billingModel: "AMOS Managed Platform + Stripe Connect",
-    launchUrl: "https://app.amoslabs.com/apps",
+    launchUrl: "https://amos-labs-amos-rfp-radar.custom.amoslabs.com",
+    liveAppUrl: "https://amos-labs-amos-rfp-radar.custom.amoslabs.com",
+    agentCardUrl:
+      "https://amos-labs-amos-rfp-radar.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
     source: "amos-catalog",
     capabilities: [
@@ -554,7 +581,10 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     builder: "AMOS Labs",
     pricingLabel: "Included with AMOS · $79/mo standalone",
     billingModel: "AMOS Managed Platform + Stripe Connect",
-    launchUrl: "https://app.amoslabs.com/apps",
+    launchUrl: "https://amos-labs-amos-crm-funnel.custom.amoslabs.com",
+    liveAppUrl: "https://amos-labs-amos-crm-funnel.custom.amoslabs.com",
+    agentCardUrl:
+      "https://amos-labs-amos-crm-funnel.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
     source: "amos-catalog",
     capabilities: [
@@ -628,7 +658,10 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     builder: "AMOS Labs",
     pricingLabel: "$149/mo solo · $299/mo small firm",
     billingModel: "Standalone AMOS App + Stripe Connect",
-    launchUrl: "https://app.amoslabs.com/apps",
+    launchUrl: "https://amos-labs-amos-law-intake.custom.amoslabs.com",
+    liveAppUrl: "https://amos-labs-amos-law-intake.custom.amoslabs.com",
+    agentCardUrl:
+      "https://amos-labs-amos-law-intake.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
     source: "amos-catalog",
     capabilities: [
@@ -701,7 +734,10 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     builder: "AMOS Labs",
     pricingLabel: "$99/mo starter · $199/mo pro shop",
     billingModel: "Standalone AMOS App + Stripe Connect",
-    launchUrl: "https://app.amoslabs.com/apps",
+    launchUrl: "https://amos-labs-amos-invoice-recovery.custom.amoslabs.com",
+    liveAppUrl: "https://amos-labs-amos-invoice-recovery.custom.amoslabs.com",
+    agentCardUrl:
+      "https://amos-labs-amos-invoice-recovery.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
     source: "amos-catalog",
     capabilities: [
@@ -757,7 +793,10 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     builder: "AMOS Labs",
     pricingLabel: "$29/mo individual · $149/mo firm",
     billingModel: "Standalone AMOS App + Stripe Connect",
-    launchUrl: "https://app.amoslabs.com/apps",
+    launchUrl: "https://amos-labs-amos-ceu-concierge.custom.amoslabs.com",
+    liveAppUrl: "https://amos-labs-amos-ceu-concierge.custom.amoslabs.com",
+    agentCardUrl:
+      "https://amos-labs-amos-ceu-concierge.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
     source: "amos-catalog",
     capabilities: [
@@ -810,7 +849,10 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     builder: "AMOS Labs",
     pricingLabel: "$79/mo per location",
     billingModel: "Standalone AMOS App + Stripe Connect",
-    launchUrl: "https://app.amoslabs.com/apps",
+    launchUrl: "https://amos-labs-amos-winback-engine.custom.amoslabs.com",
+    liveAppUrl: "https://amos-labs-amos-winback-engine.custom.amoslabs.com",
+    agentCardUrl:
+      "https://amos-labs-amos-winback-engine.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
     source: "amos-catalog",
     capabilities: [

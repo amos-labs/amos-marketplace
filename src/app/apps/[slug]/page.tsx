@@ -59,6 +59,33 @@ export default async function AppDetailPage({
           {item.description}
         </p>
 
+        {(item.liveAppUrl || item.agentCardUrl) && (
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            {item.liveAppUrl && (
+              <a
+                href={item.liveAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500 transition-colors"
+              >
+                Open Live App
+                <ArrowUpRight size={15} />
+              </a>
+            )}
+            {item.agentCardUrl && (
+              <a
+                href={item.agentCardUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--card-border)] px-3.5 py-2 text-xs font-mono text-[var(--muted)] hover:text-white hover:border-[var(--accent)] transition-colors"
+              >
+                /.well-known/agent.json
+                <ArrowUpRight size={13} />
+              </a>
+            )}
+          </div>
+        )}
+
         {/* Actionable, app-specific install & usage flow */}
         <InstallGuide guide={item.implementation} />
 
