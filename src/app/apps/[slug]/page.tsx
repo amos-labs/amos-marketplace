@@ -59,8 +59,19 @@ export default async function AppDetailPage({
           {item.description}
         </p>
 
-        {(item.liveAppUrl || item.agentCardUrl) && (
+        {(item.checkoutUrl || item.liveAppUrl || item.agentCardUrl) && (
           <div className="mt-5 flex flex-wrap items-center gap-3">
+            {item.checkoutUrl && (
+              <a
+                href={item.checkoutUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-light)] transition-colors"
+              >
+                Subscribe via Stripe
+                <ArrowUpRight size={15} />
+              </a>
+            )}
             {item.liveAppUrl && (
               <a
                 href={item.liveAppUrl}
