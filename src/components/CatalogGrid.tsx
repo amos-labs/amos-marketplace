@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, Clock, ShieldCheck } from "lucide-react";
 import type { CommercialListing, ListingCategory } from "@/lib/catalog";
 import { CATEGORY_LABELS } from "@/lib/catalog";
 
@@ -86,7 +86,17 @@ export default function CatalogGrid({
                 {item.tagline}
               </p>
 
-              <div className="mt-4 flex items-center gap-1.5 text-xs text-emerald-300/90">
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-md border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-2 py-0.5 text-[var(--accent-light)]">
+                  {item.implementation.modeLabel}
+                </span>
+                <span className="inline-flex items-center gap-1 text-[var(--muted)]">
+                  <Clock size={12} />
+                  {item.implementation.timeToLive}
+                </span>
+              </div>
+
+              <div className="mt-3 flex items-center gap-1.5 text-xs text-emerald-300/90">
                 <ShieldCheck size={14} className="shrink-0" />
                 <span>{item.governedRails[0]}</span>
               </div>
@@ -101,24 +111,12 @@ export default function CatalogGrid({
                   {item.pricingLabel}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Link
-                  href={`/apps/${item.slug}`}
-                  className="rounded-lg border border-[var(--card-border)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] hover:border-[var(--accent)] transition-colors"
-                >
-                  Details
-                </Link>
-                {(item.checkoutUrl || item.launchUrl) && (
-                  <a
-                    href={item.checkoutUrl || item.launchUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--accent-light)] transition-colors"
-                  >
-                    Open <ArrowUpRight size={13} />
-                  </a>
-                )}
-              </div>
+              <Link
+                href={`/apps/${item.slug}`}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--accent-light)] transition-colors shrink-0"
+              >
+                How to Use <ArrowRight size={13} />
+              </Link>
             </div>
           </article>
         ))}

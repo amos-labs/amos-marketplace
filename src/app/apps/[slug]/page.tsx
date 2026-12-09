@@ -1,7 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, CheckCircle2, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  BookOpen,
+  CheckCircle2,
+  ShieldCheck,
+} from "lucide-react";
 import { CATEGORY_LABELS, getListingBySlug } from "@/lib/catalog";
+import InstallGuide from "@/components/InstallGuide";
 
 export default async function AppDetailPage({
   params,
@@ -23,7 +30,7 @@ export default async function AppDetailPage({
         <ArrowLeft size={15} /> Back to Apps &amp; Micro-Businesses
       </Link>
 
-      <div className="mt-6 rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-8">
+      <div className="mt-6 rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-light)]">
@@ -37,15 +44,18 @@ export default async function AppDetailPage({
               {item.billingModel}
             </p>
           </div>
-          <div className="text-right">
+          <div className="text-left sm:text-right">
             <div className="text-xs text-[var(--muted)]">Pricing</div>
             <div className="text-lg font-semibold">{item.pricingLabel}</div>
           </div>
         </div>
 
-        <p className="mt-6 text-[var(--muted)] leading-relaxed">
+        <p className="mt-5 text-[var(--muted)] leading-relaxed">
           {item.description}
         </p>
+
+        {/* Actionable, app-specific install & usage flow */}
+        <InstallGuide guide={item.implementation} />
 
         <div className="mt-8 grid gap-6 sm:grid-cols-2">
           <div className="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/60 p-5">
@@ -84,23 +94,24 @@ export default async function AppDetailPage({
         </div>
 
         <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[var(--card-border)] pt-6">
-          {(item.checkoutUrl || item.launchUrl) && (
-            <a
-              href={item.checkoutUrl || item.launchUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-light)] transition-colors"
-            >
-              {item.checkoutUrl ? "Subscribe via Stripe" : "Open App"}{" "}
-              <ArrowUpRight size={15} />
-            </a>
-          )}
           <Link
             href="/apps/publish"
             className="rounded-lg border border-[var(--card-border)] px-4 py-2.5 text-sm font-medium text-[var(--foreground)] hover:border-[var(--accent)] transition-colors"
           >
             Build &amp; sell a similar app on AMOS
           </Link>
+          {item.docsUrl && (
+            <a
+              href={item.docsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--card-border)] px-4 py-2.5 text-sm font-medium text-[var(--muted)] hover:text-white hover:border-[var(--accent)] transition-colors"
+            >
+              <BookOpen size={15} />
+              Technical White Paper
+              <ArrowUpRight size={14} />
+            </a>
+          )}
         </div>
       </div>
     </div>
