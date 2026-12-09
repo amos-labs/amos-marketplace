@@ -7,7 +7,11 @@ import {
   CheckCircle2,
   ShieldCheck,
 } from "lucide-react";
-import { CATEGORY_LABELS, getListingBySlug } from "@/lib/catalog";
+import {
+  CATEGORY_LABELS,
+  getListingBySlug,
+  getSyncedCommercialCatalog,
+} from "@/lib/catalog";
 import InstallGuide from "@/components/InstallGuide";
 
 export default async function AppDetailPage({
@@ -16,7 +20,8 @@ export default async function AppDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const item = getListingBySlug(slug);
+  const catalog = await getSyncedCommercialCatalog();
+  const item = getListingBySlug(slug, catalog);
   if (!item) {
     notFound();
   }

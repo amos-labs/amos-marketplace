@@ -1,0 +1,24 @@
+{
+  "name": "AMOS Marketplace",
+  "slug": "amos-marketplace",
+  "version": "1.0.0",
+  "description": "Public storefront and implementation directory for commercial standalone apps, Nuvola Academy Add-ons (auto-synced), and AI-operated micro-businesses running on AMOS governed rails.",
+  "url": "https://marketplace.amoslabs.com",
+  "ecosystem": "amos",
+  "product_shapes": ["standalone-app", "nuvola-addon", "hybrid"],
+  "entrypoints": {
+    "home": "https://marketplace.amoslabs.com",
+    "directory": "https://marketplace.amoslabs.com/apps",
+    "catalog_api": "https://marketplace.amoslabs.com/api/catalog",
+    "publish": "https://marketplace.amoslabs.com/apps/publish",
+    "health": "https://marketplace.amoslabs.com/api/health",
+    "app_launcher": "https://app.amoslabs.com/apps",
+    "nuvola_addons_feed": "https://classen.nuvolaacademy.com/addons/catalog.json"
+  },
+  "documentation": {
+    "llms_txt": "https://marketplace.amoslabs.com/llms.txt",
+    "whitepaper": "https://github.com/amos-labs/.github/blob/main/WHITEPAPER.md",
+    "github_org": "https://github.com/amos-labs",
+    "amos_website": "https://amoslabs.com"
+  }
+}

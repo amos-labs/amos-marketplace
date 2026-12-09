@@ -6,6 +6,8 @@ export type ListingCategory =
 
 export type ListingStatus = "live" | "beta" | "template";
 
+export type ProductShape = "standalone-app" | "nuvola-addon" | "hybrid";
+
 export type InstallMode =
   | "nuvola-addon"
   | "amos-module"
@@ -36,20 +38,48 @@ export interface ImplementationGuide {
 
 export interface CommercialListing {
   slug: string;
+  nuvolaSlug?: string;
   name: string;
   tagline: string;
   description: string;
   category: ListingCategory;
   status: ListingStatus;
+  productShape: ProductShape;
   builder: string;
   pricingLabel: string;
   billingModel: string;
   launchUrl?: string;
   checkoutUrl?: string;
   docsUrl?: string;
+  agentCardUrl?: string;
+  source?: "amos-catalog" | "nuvola-sync";
   capabilities: string[];
   governedRails: string[];
   implementation: ImplementationGuide;
+}
+
+export interface NuvolaCatalogItem {
+  slug: string;
+  name: string;
+  version?: string;
+  author?: string;
+  description?: string;
+  tier?: string;
+  billing_model?: string;
+  monthly_price_cents?: number;
+  member_monthly_price_cents?: number;
+  platform_fee_bps?: number;
+  platform_verified?: boolean;
+  launchable?: boolean;
+  has_assistant_tools?: boolean;
+  install_url?: string;
+  agent_card_url?: string | null;
+  scopes_requested?: string[];
+  tools?: Array<{
+    name?: string;
+    description?: string;
+    required_scopes?: string[];
+  }>;
 }
 
 export const CATEGORY_LABELS: Record<ListingCategory, string> = {
@@ -61,10 +91,93 @@ export const CATEGORY_LABELS: Record<ListingCategory, string> = {
 
 const WHITEPAPER_URL =
   "https://github.com/amos-labs/.github/blob/main/WHITEPAPER.md";
+const NUVOLA_ADDONS_URL = "https://classen.nuvolaacademy.com/addons";
+const DEFAULT_NUVOLA_FEED_URL =
+  "https://classen.nuvolaacademy.com/addons/catalog.json";
+
+function makeNuvolaAddonListing(opts: {
+  slug: string;
+  nuvolaSlug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  builder: string;
+  pricingLabel: string;
+  productShape: ProductShape;
+  status: ListingStatus;
+  audience: string;
+  scopes: string[];
+  mcpTools: string[];
+  examplePrompt: string;
+  capabilities: string[];
+  governedRails: string[];
+}): CommercialListing {
+  return {
+    slug: opts.slug,
+    nuvolaSlug: opts.nuvolaSlug,
+    name: opts.name,
+    tagline: opts.tagline,
+    description: opts.description,
+    category: "education",
+    status: opts.status,
+    productShape: opts.productShape,
+    builder: opts.builder,
+    pricingLabel: opts.pricingLabel,
+    billingModel: "Nuvola Stripe Checkout · 80/20 Creator Ledger",
+    launchUrl: NUVOLA_ADDONS_URL,
+    docsUrl: WHITEPAPER_URL,
+    source: "amos-catalog",
+    capabilities: opts.capabilities,
+    governedRails: opts.governedRails,
+    implementation: {
+      mode: "nuvola-addon",
+      modeLabel:
+        opts.productShape === "hybrid"
+          ? "Nuvola Add-on · Standalone UI + SSO"
+          : "Nuvola Add-on · In-Platform",
+      timeToLive: "~2 minutes",
+      audience: opts.audience,
+      prerequisites: [
+        "Active Classen-Buck or Nuvola Academy login",
+        `Granted read/write scopes: ${opts.scopes.join(", ")}`,
+      ],
+      primaryActionLabel: "Enable in Nuvola Add-ons",
+      primaryActionUrl: NUVOLA_ADDONS_URL,
+      methods: [
+        {
+          id: "nuvola-install",
+          label: "Enable in Nuvola Academy",
+          summary:
+            "Turn on directly inside your Nuvola Academy Add-ons tab with zero separate password — signed HS256 SSO handles identity automatically.",
+          steps: [
+            "Sign in to your Nuvola Academy account (for example, Classen-Buck).",
+            "Open Add-ons from the left sidebar and locate this listing.",
+            "Review plain-English scopes, subscribe if paid, and click Open — Nuvola hands off a signed HS256 SSO session.",
+          ],
+          actionLabel: "Open Nuvola Add-ons",
+          actionUrl: NUVOLA_ADDONS_URL,
+        },
+        {
+          id: "nuvola-mcp",
+          label: "Use Inside Ask Nuvola (MCP)",
+          summary: `Exposes scoped MCP tools (${opts.mcpTools.join(", ")}) directly to Ask Nuvola and AMOS MCP clients.`,
+          steps: [
+            "Enable this add-on in your Nuvola Academy Add-ons catalog.",
+            "Ask Nuvola or any connected AMOS agent discovers the tools via /.well-known/agent.json and /api/nuvola/mcp.",
+            "Every write or outbound action stays inside the human approval queue with a SHA-256 audit receipt.",
+          ],
+          snippetTitle: "Example Ask Nuvola / AI prompt",
+          snippet: opts.examplePrompt,
+        },
+      ],
+    },
+  };
+}
 
 const DEFAULT_CATALOG: CommercialListing[] = [
   {
     slug: "study-assistant",
+    nuvolaSlug: "study_assistant",
     name: "Study Assistant (syllabus.)",
     tagline:
       "Adaptive study plans, knowledge maps, and guided drills for Nuvola Academy members.",
@@ -72,11 +185,13 @@ const DEFAULT_CATALOG: CommercialListing[] = [
       "Built as a standalone Next.js micro-business hosted on AMOS and wired into the Nuvola Add-ons marketplace via signed HS256 SSO handoff and MCP Assistant tools. Academies can enable it site-wide or members can subscribe individually with automated 80/20 creator payouts.",
     category: "education",
     status: "live",
+    productShape: "hybrid",
     builder: "Lydia Barkley",
     pricingLabel: "$9/mo member · $49/mo academy",
     billingModel: "Stripe Checkout + Creator Payout Ledger",
-    launchUrl: "https://classen.nuvolaacademy.com/addons",
+    launchUrl: NUVOLA_ADDONS_URL,
     docsUrl: WHITEPAPER_URL,
+    source: "amos-catalog",
     capabilities: [
       "Signed HS256 single sign-on from Nuvola Academy",
       "Adaptive syllabus generation & module teaching",
@@ -89,7 +204,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     ],
     implementation: {
       mode: "nuvola-addon",
-      modeLabel: "Nuvola Add-on · 1-Click SSO",
+      modeLabel: "Nuvola Add-on · Standalone UI + SSO",
       timeToLive: "~2 minutes",
       audience: "Nuvola Academy members & training coordinators",
       prerequisites: [
@@ -97,7 +212,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
         "Member subscription ($9/mo) or Academy-wide license ($49/mo)",
       ],
       primaryActionLabel: "Open Nuvola Add-ons",
-      primaryActionUrl: "https://classen.nuvolaacademy.com/addons",
+      primaryActionUrl: NUVOLA_ADDONS_URL,
       methods: [
         {
           id: "nuvola-member",
@@ -110,7 +225,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
             "Select Study Assistant (syllabus.), complete Stripe Checkout ($9/mo member or $49/mo academy), and click Open — Nuvola hands off a signed HS256 SSO session automatically.",
           ],
           actionLabel: "Go to Nuvola Add-ons",
-          actionUrl: "https://classen.nuvolaacademy.com/addons",
+          actionUrl: NUVOLA_ADDONS_URL,
         },
         {
           id: "nuvola-mcp",
@@ -130,6 +245,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
   },
   {
     slug: "ceu-gap-report",
+    nuvolaSlug: "ceu_gap_report",
     name: "CEU Gap Report",
     tagline:
       "Instant continuing-education gap analysis and mandated-course matching for academies.",
@@ -137,11 +253,13 @@ const DEFAULT_CATALOG: CommercialListing[] = [
       "First-party Nuvola Add-on exercising the full plain-English consent, signed call-token, scope enforcement, and invocation audit pipeline against real academy compliance and TCOLE cycle data.",
     category: "education",
     status: "live",
+    productShape: "nuvola-addon",
     builder: "Nuvola Networks",
     pricingLabel: "Free",
     billingModel: "Included for Nuvola Academies",
-    launchUrl: "https://classen.nuvolaacademy.com/addons",
+    launchUrl: NUVOLA_ADDONS_URL,
     docsUrl: WHITEPAPER_URL,
+    source: "amos-catalog",
     capabilities: [
       "Member CEU progress & missing mandated topic readout",
       "Academy-wide compliance overview for corp admins",
@@ -161,7 +279,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
         "Active Nuvola Academy member or corporation admin account",
       ],
       primaryActionLabel: "Launch in Nuvola Add-ons",
-      primaryActionUrl: "https://classen.nuvolaacademy.com/addons",
+      primaryActionUrl: NUVOLA_ADDONS_URL,
       methods: [
         {
           id: "member-run",
@@ -174,7 +292,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
             "Open the report to see missing hours, mandated topics, and direct enroll links for courses that close each gap.",
           ],
           actionLabel: "Open Nuvola Add-ons",
-          actionUrl: "https://classen.nuvolaacademy.com/addons",
+          actionUrl: NUVOLA_ADDONS_URL,
         },
         {
           id: "admin-consent",
@@ -187,7 +305,238 @@ const DEFAULT_CATALOG: CommercialListing[] = [
             "View agency-wide gap summaries and audit every invocation in the Add-on activity log.",
           ],
           actionLabel: "Manage Academy Add-ons",
-          actionUrl: "https://classen.nuvolaacademy.com/addons",
+          actionUrl: NUVOLA_ADDONS_URL,
+        },
+      ],
+    },
+  },
+  makeNuvolaAddonListing({
+    slug: "nuvola-promo-prep",
+    nuvolaSlug: "promo_prep",
+    name: "Promotional Exam & Sergeant/Detective Prep Coach",
+    tagline:
+      "Timed mock Sergeant, Lieutenant, Detective, and TCOLE proficiency exams with oral-board drills.",
+    description:
+      "Standalone study workspace plugged into Nuvola Academy via signed HS256 SSO and scoped MCP tools. Generates statutory multiple-choice drills (Texas Penal Code, CCP, Constitutional Search & Seizure) and structured oral-board rubrics.",
+    builder: "Nuvola Networks",
+    pricingLabel: "$19/mo member · $79/mo agency",
+    productShape: "hybrid",
+    status: "beta",
+    audience: "Peace officers preparing for promotion & agency training divisions",
+    scopes: ["members.read", "courses.read", "member_data.write"],
+    mcpTools: ["get_promo_readiness", "generate_mock_quiz", "record_exam_attempt"],
+    examplePrompt:
+      "Check my Sergeant promotional readiness via Promo Prep and generate a 10-question Texas Penal Code & Search-and-Seizure timed quiz on my weakest topics.",
+    capabilities: [
+      "Sergeant, Lieutenant, Detective & TCOLE Proficiency tracks",
+      "Timed statutory quizzes with instant Texas code rationales",
+      "Oral-board scenario drills & 5-axis readiness radar",
+    ],
+    governedRails: [
+      "RFC 7519 HS256 SSO + scoped Bearer MCP tokens",
+      "Agent-readable /.well-known/agent.json, /llms.txt & /agent-context.md",
+      "Immutable SHA-256 approval & study receipt log",
+    ],
+  }),
+  makeNuvolaAddonListing({
+    slug: "nuvola-audit-pack",
+    nuvolaSlug: "audit_pack",
+    name: "Chief & Training Coordinator Audit Pack",
+    tagline:
+      "1-click TCOLE/POST inspection binders, roster compliance readiness, and approved officer nudges.",
+    description:
+      "Purpose-built for Police Chiefs, Sheriffs, and Training Coordinators. Compiles print-ready and downloadable TCOLE/POST inspection binders, flags expiring licenses and missing mandated topics, and parks officer reminder nudges in a coordinator approval queue.",
+    builder: "Nuvola Networks",
+    pricingLabel: "$49/mo per agency",
+    productShape: "nuvola-addon",
+    status: "beta",
+    audience: "Police Chiefs, Sheriffs, and department Training Coordinators",
+    scopes: ["members.read", "courses.read", "compliance.read"],
+    mcpTools: [
+      "get_agency_compliance_summary",
+      "generate_inspection_binder",
+      "draft_officer_nudge",
+    ],
+    examplePrompt:
+      "Run get_agency_compliance_summary for our department, generate our Q4 TCOLE Inspection Binder, and draft reminder nudges for any officer under 30 cycle hours for my approval.",
+    capabilities: [
+      "Roster-wide TCOLE cycle readiness & mandated course matrix",
+      "1-click printable & Markdown/JSON inspection binder with SHA-256 hash",
+      "Coordinator approval queue for officer compliance reminders",
+    ],
+    governedRails: [
+      "Strict read-only Nuvola scopes (never mutates external HR systems)",
+      "Zero auto-send: coordinator approval required before any nudge fires",
+      "Full agent discovery card (/.well-known/agent.json)",
+    ],
+  }),
+  makeNuvolaAddonListing({
+    slug: "nuvola-ce-passport",
+    nuvolaSlug: "ce_passport",
+    name: "Multi-State Lateral & Out-of-State CE Passport",
+    tagline:
+      "Crosswalk completed Nuvola/TCOLE certificates against target state POST reciprocity rules.",
+    description:
+      "Built for lateral transfers and multi-state peace officers. Maps completed Nuvola certificates against 10 state POST rules (MO, OK, AR, LA, NM, CO, FL, GA, TN, AZ) and assembles officer-approved filing packets.",
+    builder: "Nuvola Networks",
+    pricingLabel: "$9/mo member · $29 filing packet",
+    productShape: "hybrid",
+    status: "beta",
+    audience: "Multi-state peace officers & lateral transfers",
+    scopes: ["members.read", "courses.read", "compliance.read"],
+    mcpTools: [
+      "check_state_reciprocity",
+      "assemble_post_packet",
+      "list_filing_packets",
+    ],
+    examplePrompt:
+      "Check how my completed Classen-Buck TCOLE certificates map to Missouri POST reciprocity rules and assemble a draft filing packet for my review.",
+    capabilities: [
+      "10-state POST approval route & hour crosswalk explorer",
+      "Printable & downloadable reciprocity filing packets (.md / .json)",
+      "Officer approval gate before any external POST submission",
+    ],
+    governedRails: [
+      "Signed Nuvola HS256 launch & MCP scope enforcement",
+      "Never auto-files with a state POST without officer sign-off",
+      "Agent-readable /.well-known/agent.json & /agent-context.md",
+    ],
+  }),
+  makeNuvolaAddonListing({
+    slug: "nuvola-roll-call",
+    nuvolaSlug: "roll_call",
+    name: "Roll-Call Briefing & Shift Training Generator",
+    tagline:
+      "5-minute printable roll-call briefings, 3-question shift sign-off quizzes, and attendance logs.",
+    description:
+      "Equips Patrol Sergeants and Field Training Officers with fast 5-minute roll-call scripts on legislative updates, use of force, crisis intervention, and policy refreshers — plus officer sign-off quizzes and CSV/Markdown attendance rosters.",
+    builder: "Nuvola Networks",
+    pricingLabel: "$29/mo supervisor · $79/mo department",
+    productShape: "nuvola-addon",
+    status: "beta",
+    audience: "Patrol Sergeants, FTOs, and Training Coordinators",
+    scopes: ["members.read", "courses.read", "member_data.write"],
+    mcpTools: [
+      "list_roll_call_briefings",
+      "generate_shift_briefing",
+      "record_shift_attendance",
+    ],
+    examplePrompt:
+      "Draft a 5-minute roll-call briefing and 3-question shift quiz on warrantless vehicle searches and park it in my supervisor approval queue.",
+    capabilities: [
+      "Print-ready 5-minute supervisor scripts with statutory citations",
+      "Interactive 3-question officer sign-off quiz & attendance roster export",
+      "Supervisor approval gate before publishing briefings to shifts",
+    ],
+    governedRails: [
+      "Nuvola HS256 SSO + scoped Bearer MCP enforcement",
+      "Supervisor sign-off required before squad rollout",
+      "Immutable shift attendance & approval receipts",
+    ],
+  }),
+  makeNuvolaAddonListing({
+    slug: "nuvola-instructor-studio",
+    nuvolaSlug: "instructor_studio",
+    name: "Instructor Course Studio & Demand Radar",
+    tagline:
+      "Turn live officer course demand into TCOLE-compliant lesson plans and exam banks.",
+    description:
+      "Connects law enforcement SMEs to live Nuvola learner course demand gaps, scaffolds TCOLE-structured syllabi, timed modules, and 10-question exam banks, and runs a 4-gate compliance check before queuing for Nuvola review.",
+    builder: "Nuvola Networks",
+    pricingLabel: "$19/mo instructor · Free for active Pool SMEs",
+    productShape: "hybrid",
+    status: "beta",
+    audience: "Law enforcement SMEs & Nuvola Instructor Pool contributors",
+    scopes: ["courses.read", "member_data.write"],
+    mcpTools: [
+      "get_course_demand_radar",
+      "scaffold_tcole_syllabus",
+      "queue_course_submission",
+    ],
+    examplePrompt:
+      "Show me the top unfulfilled TCOLE course requests in the Demand Radar and scaffold a 4-hour lesson plan and 10-question exam bank for the #1 topic.",
+    capabilities: [
+      "Live TCOLE/POST learner demand radar with estimated pool revenue share",
+      "Interactive syllabus, learning objectives & exam bank studio",
+      "4-gate TCOLE compliance meter + approval-gated Nuvola review submission",
+    ],
+    governedRails: [
+      "Never auto-publishes courses without explicit instructor approval",
+      "Nuvola HS256 SSO + scoped MCP contract",
+      "Agent-readable /.well-known/agent.json, /llms.txt & /agent-context.md",
+    ],
+  }),
+  {
+    slug: "amos-rfp-radar",
+    name: "RFP Opportunity Radar & Bid-Prep Desk",
+    tagline:
+      "Automated SAM.gov & municipal RFP polling, amendment tracking, attachment evidence, and Go/No-Go briefs.",
+    description:
+      "Powered directly by AMOS Managed Platform's 11 built-in rfp_research MCP tools and 4 deterministic automation templates (rfp_opportunity_monitor, rfp_amendment_monitor, rfp_evidence_monitor, rfp_research_dispatch), paired with a standalone visual bid board and principal Go/No-Go approval queue.",
+    category: "micro-business",
+    status: "live",
+    productShape: "standalone-app",
+    builder: "AMOS Labs",
+    pricingLabel: "$199/mo growth · $399/mo GovCon",
+    billingModel: "AMOS Managed Platform + Stripe Connect",
+    launchUrl: "https://app.amoslabs.com/apps",
+    docsUrl: WHITEPAPER_URL,
+    source: "amos-catalog",
+    capabilities: [
+      "Scheduled SAM.gov & portal opportunity polling by NAICS/keywords",
+      "Automatic amendment detection & notice attachment collection",
+      "Company-profile Go/No-Go research briefs parked for principal approval",
+    ],
+    governedRails: [
+      "4 deterministic, proof-receipted AMOS platform automation templates",
+      "Principal approval gate before any bid dispatch or external submit",
+      "Full agent discovery card (/.well-known/agent.json) + /api/mcp",
+    ],
+    implementation: {
+      mode: "amos-module",
+      modeLabel: "Standalone App + Live Platform Engine",
+      timeToLive: "~5 minutes",
+      audience: "GovCon firms, contractors, agencies, and training academies",
+      prerequisites: [
+        "AMOS workspace account (app.amoslabs.com)",
+        "Company NAICS codes & capability profile",
+      ],
+      primaryActionLabel: "Launch in AMOS Apps",
+      primaryActionUrl: "https://app.amoslabs.com/apps",
+      methods: [
+        {
+          id: "ai-mcp",
+          label: "Activate via AMOS AI (MCP Prompt)",
+          summary:
+            "AMOS Managed Platform already ships the 4 deterministic RFP templates — paste this prompt to activate monitoring on your NAICS profile immediately.",
+          steps: [
+            "Open AMOS Desktop, Claude, or Codex connected to https://platform.custom.amoslabs.com/mcp.",
+            "Paste the prompt below with your NAICS codes and target keywords.",
+            "Review matched RFPs, amendments, and Go/No-Go briefs in your AMOS approval inbox or standalone RFP Radar UI.",
+          ],
+          snippetTitle: "Activate AMOS RFP Radar templates",
+          snippet: `Install the AMOS RFP Radar automation pack for our company:
+1. Enable rfp_opportunity_monitor (poll_rfp_search) for our NAICS codes on a daily schedule.
+2. Enable rfp_amendment_monitor and rfp_evidence_monitor for all tracked notices.
+3. Route rfp_research_dispatch Go/No-Go briefs to my approval queue before any bid action.`,
+          actionLabel: "Open AMOS App Launcher",
+          actionUrl: "https://app.amoslabs.com/apps",
+        },
+        {
+          id: "standalone-deploy",
+          label: "Deploy Standalone Bid Board UI",
+          summary:
+            "Deploy the dedicated visual bid-board frontend (`amos-rfp-radar`) into your AMOS tenant via amos.yaml so your whole team can inspect opportunities and approve dispatches.",
+          steps: [
+            "Connect your AMOS workspace to amos-rfp-radar via amos.yaml.",
+            "Set NEXT_PUBLIC_STRIPE_CHECKOUT_URL if reselling to GovCon clients.",
+            "Launch directly from app.amoslabs.com/apps.",
+          ],
+          snippetTitle: "Deploy amos-rfp-radar on AMOS",
+          snippet: `/company create "GovCon Bid Desk" govcon-bid-desk
+# Deploy amos-rfp-radar via amos.yaml -> appears in app.amoslabs.com/apps`,
+          actionLabel: "Sign In to AMOS Cloud",
+          actionUrl: "https://app.amoslabs.com/login",
         },
       ],
     },
@@ -196,55 +545,54 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     slug: "amos-crm-marketing",
     name: "AMOS CRM & Marketing Funnel",
     tagline:
-      "Standalone governed CRM, lead capture, email campaigns, and attribution micro-app.",
+      "Standalone governed CRM, lead capture, email campaigns, and first-party Stripe attribution app.",
     description:
-      "Operates on top of AMOS Managed Platform collections, Stripe Connect conversions, and native SES sending domains — decoupled from core platform infrastructure so any operator or agency can deploy and monetize their own CRM/funnel stack.",
+      "Clean standalone UI (`amos-crm-funnel`) decoupled from core platform infrastructure — operates on top of AMOS collections, native SES sending domains, and Stripe Connect conversion tracking so any operator or agency can run or resell their own CRM/funnel stack.",
     category: "operations",
-    status: "beta",
+    status: "live",
+    productShape: "standalone-app",
     builder: "AMOS Labs",
-    pricingLabel: "Included with AMOS · Commercial license",
+    pricingLabel: "Included with AMOS · $79/mo standalone",
     billingModel: "AMOS Managed Platform + Stripe Connect",
-    launchUrl: "https://app.amoslabs.com/register",
+    launchUrl: "https://app.amoslabs.com/apps",
     docsUrl: WHITEPAPER_URL,
+    source: "amos-catalog",
     capabilities: [
-      "Multi-tenant collections, lead pipelines & deal tracking",
-      "First-party visitor attribution & Stripe conversion tracking",
-      "Governed SES email campaigns & custom sending domains",
+      "4-stage visual deal pipeline & lead capture forms",
+      "Governed SES email campaigns with mandatory human approval gate",
+      "First-party visitor attribution tied directly to Stripe Connect MRR",
     ],
     governedRails: [
       "PostgreSQL FORCE RLS per business tenant",
-      "Human approval gate on outward sends & publishes",
-      "Proof-carrying OperationReceipts on writes",
+      "Human approval gate on every outward email campaign",
+      "Agent-readable /.well-known/agent.json + live /api/mcp",
     ],
     implementation: {
       mode: "amos-module",
-      modeLabel: "AMOS Workspace Module · MCP / CLI",
+      modeLabel: "Standalone App · AMOS Launcher + MCP",
       timeToLive: "~5 minutes",
       audience: "Operators, agencies, and micro-business owners on AMOS",
       prerequisites: [
         "AMOS account (free to start at app.amoslabs.com)",
-        "AMOS Desktop, Claude, Codex, or Omarchy CLI connected to AMOS MCP",
+        "AMOS Desktop, Claude, Codex, or CLI connected to AMOS MCP",
       ],
-      primaryActionLabel: "Create AMOS Workspace",
-      primaryActionUrl: "https://app.amoslabs.com/register",
+      primaryActionLabel: "Launch in AMOS Apps",
+      primaryActionUrl: "https://app.amoslabs.com/apps",
       methods: [
         {
           id: "ai-mcp",
-          label: "Install via AI (MCP Prompt)",
+          label: "Operate via AI (MCP Prompt)",
           summary:
-            "Paste one prompt into AMOS Desktop, Claude, or Codex connected to AMOS MCP to stand up your CRM collections, landing page, and email funnel.",
+            "Every AMOS CRM instance exposes /api/mcp (list_leads, upsert_lead, draft_campaign, get_funnel_metrics) plus /.well-known/agent.json.",
           steps: [
-            "Connect your AI client (AMOS Desktop, Claude, or Codex) to https://platform.custom.amoslabs.com/mcp.",
-            "Paste the prompt below to create your isolated tenant, lead/deal collections, landing site, and approval-gated outreach cadence.",
-            "Approve outbound sends and custom domain DNS records from your AMOS inbox.",
+            "Open AMOS Desktop, Claude, or Codex connected to AMOS MCP.",
+            "Paste the prompt below to capture leads, check funnel attribution, and draft follow-up campaigns.",
+            "Approve outbound campaigns from the CRM UI or your AMOS approval inbox.",
           ],
-          snippetTitle: "Copy-paste setup prompt for your AMOS-connected AI",
-          snippet: `Set up the AMOS CRM & Marketing Funnel in my active AMOS workspace:
-1. Create collections for leads (name, email, source, stage, next_followup_at) and deals (lead_id, value_cents, status).
-2. Publish a lead-capture landing page at /s/growth-funnel wired into the leads collection.
-3. Configure a weekly standing mission that drafts follow-ups for quiet leads and routes them to my approval queue before sending.`,
-          actionLabel: "Sign In to AMOS Cloud",
-          actionUrl: "https://app.amoslabs.com/login",
+          snippetTitle: "Copy-paste AMOS CRM AI prompt",
+          snippet: `Use AMOS CRM & Marketing Funnel to review all leads quiet for 30+ days, summarize pipeline value by acquisition source, and draft a re-engagement campaign parked in my approval queue.`,
+          actionLabel: "Open AMOS App Launcher",
+          actionUrl: "https://app.amoslabs.com/apps",
         },
         {
           id: "cli",
@@ -269,55 +617,54 @@ const DEFAULT_CATALOG: CommercialListing[] = [
   },
   {
     slug: "law-firm-matter-kit",
-    name: "Law Firm Intake & Matter Kit",
+    name: "Law Firm Intake & Matter Desk",
     tagline:
-      "Client intake, matter tracking, document workspace, and billing template for legal teams.",
+      "Client intake portal, conflict-check checklists, engagement-letter approval queue, and Stripe retainers.",
     description:
-      "Turnkey AMOS micro-business and vertical template for law firms building internal AI tooling — and packaging proven legal workflows to license to other firms on the same governed Stripe Connect rails.",
+      "Turnkey standalone AMOS micro-business (`amos-law-intake`) for solo and small law firms — with a public `/intake` portal, Bar conflict screening, partner-approved engagement letters, and a repeatable multi-tenant path to resell legal workflows to peer firms on Stripe Connect.",
     category: "micro-business",
-    status: "template",
+    status: "live",
+    productShape: "standalone-app",
     builder: "AMOS Labs",
-    pricingLabel: "Custom / Stripe Connect take-rate",
-    billingModel: "Deployable AMOS Template",
-    launchUrl: "https://app.amoslabs.com/register",
+    pricingLabel: "$149/mo solo · $299/mo small firm",
+    billingModel: "Standalone AMOS App + Stripe Connect",
+    launchUrl: "https://app.amoslabs.com/apps",
     docsUrl: WHITEPAPER_URL,
+    source: "amos-catalog",
     capabilities: [
-      "RLS-isolated matter collections & client intake forms",
-      "Custom domain + static marketing site & Stripe payment links",
-      "Omarchy workstation + iPhone companion approval inbox",
+      "Branded public /intake portal + interactive partner triage board",
+      "Conflict-check checklist drawer with timestamped receipts",
+      "Partner approval queue for engagement letters & Stripe retainer links",
     ],
     governedRails: [
       "Strict per-firm PostgreSQL FORCE RLS",
-      "Mandatory human approval on client communications",
-      "Plumbline proof receipts on every governed mutation",
+      "Zero external client sends without partner approval",
+      "Agent-readable /.well-known/agent.json + /api/mcp (4 tools)",
     ],
     implementation: {
       mode: "amos-template",
-      modeLabel: "Deployable Template · Clone & Resell",
+      modeLabel: "Standalone App · Deploy & Resell",
       timeToLive: "~10 minutes",
-      audience: "Solo/small law firms & legal-tech operators",
+      audience: "Solo/small law firms (2–20 attorneys) & legal-tech operators",
       prerequisites: [
         "AMOS workspace account",
-        "Stripe Connect Express onboarding (only required if billing retainers or reselling to peer firms)",
+        "Stripe Connect Express onboarding for online retainer links",
       ],
       primaryActionLabel: "Deploy on AMOS",
       primaryActionUrl: "https://app.amoslabs.com/register",
       methods: [
         {
           id: "firm-prompt",
-          label: "Deploy for Your Firm (MCP Prompt)",
+          label: "Operate for Your Firm (MCP Prompt)",
           summary:
-            "Provision an isolated legal tenant with intake triage, conflict-check checklists, and approval-gated client follow-up.",
+            "Runs client intake triage, conflict checks, and partner-approved engagement follow-ups through /api/mcp.",
           steps: [
-            "Create a dedicated tenant for your law firm so client matters stay isolated under PostgreSQL FORCE RLS.",
-            "Run the setup prompt below in AMOS Desktop, Claude, or Codex.",
-            "Review every client email or engagement-letter follow-up in your approval inbox before anything sends.",
+            "Deploy amos-law-intake into an isolated firm tenant (visible in app.amoslabs.com/apps).",
+            "Share your branded /intake URL with prospective clients.",
+            "Let your AMOS agent run conflict checklists and park draft engagement letters for partner approval.",
           ],
-          snippetTitle: "Copy-paste Law Firm Kit bootstrap prompt",
-          snippet: `Deploy the Law Firm Intake & Matter Kit in a dedicated AMOS tenant:
-1. Create RLS-isolated collections: intakes (prospect_name, practice_area, conflict_status, urgency, notes) and matters (client_name, matter_type, retainer_paid, next_deadline).
-2. Publish a branded client intake page at /s/firm-intake with a Stripe retainer payment link.
-3. Add a daily mission that prepares a conflict-check checklist for new intakes and drafts engagement follow-ups for partner approval.`,
+          snippetTitle: "Copy-paste Law Firm Desk AI prompt",
+          snippet: `Check all new client intakes in Law Firm Intake & Matter Desk, run conflict checks against existing clients and opposing parties, and queue draft engagement letters with our retainer link for partner approval.`,
           actionLabel: "Start Free AMOS Account",
           actionUrl: "https://app.amoslabs.com/register",
         },
@@ -325,18 +672,183 @@ const DEFAULT_CATALOG: CommercialListing[] = [
           id: "resell",
           label: "Package & Resell to Peer Firms",
           summary:
-            "Turn your internal legal workflow into a recurring micro-business billed via Stripe Connect.",
+            "Clone your firm's proven workflow into fresh isolated tenants for peer law firms billed over Stripe Connect.",
           steps: [
             "Complete Stripe Connect Express onboarding inside your AMOS operator tenant.",
-            "Clone your proven schema + landing page into a fresh isolated tenant per customer firm via /company create.",
-            "Publish your branded vertical offering on AMOS Marketplace and track MRR across all firms in /company portfolio.",
+            "Provision one isolated tenant per client firm via /company create.",
+            "Track MRR and health across every firm from /company portfolio.",
           ],
           snippetTitle: "Clone per-firm tenant via AMOS CLI",
           snippet: `/company create "Partner Firm Tenant" partner-firm-law
 /company portfolio`,
-          actionLabel: "Request Marketplace Listing",
+          actionLabel: "Request White-Label Rollout",
           actionUrl:
             "mailto:rick@amoslabs.com?subject=Law%20Firm%20Vertical%20on%20AMOS",
+        },
+      ],
+    },
+  },
+  {
+    slug: "amos-invoice-recovery",
+    name: "Estimate & Invoice Recovery Desk",
+    tagline:
+      "Chase stale contractor estimates and 15/30/60-day overdue invoices with owner-approved nudges.",
+    description:
+      "Built for roofing, HVAC, plumbing, electrical, and field-service shops (`amos-invoice-recovery`). Connects to QuickBooks/Stripe receivables, calculates recovery ROI, drafts polite-to-firm SMS/email nudges, and waits for one-click owner approval before anything sends.",
+    category: "micro-business",
+    status: "live",
+    productShape: "standalone-app",
+    builder: "AMOS Labs",
+    pricingLabel: "$99/mo starter · $199/mo pro shop",
+    billingModel: "Standalone AMOS App + Stripe Connect",
+    launchUrl: "https://app.amoslabs.com/apps",
+    docsUrl: WHITEPAPER_URL,
+    source: "amos-catalog",
+    capabilities: [
+      "15/30/60+ day aging receivables & stale estimate tracker",
+      "Interactive Recovery ROI calculator + payment-link nudges",
+      "Owner approval queue & SHA-256 dispatch receipts",
+    ],
+    governedRails: [
+      "Never sends a collection message without owner approval",
+      "Per-shop tenant isolation & encrypted QuickBooks/Stripe vault",
+      "Agent-readable /.well-known/agent.json + /api/mcp (4 tools)",
+    ],
+    implementation: {
+      mode: "amos-module",
+      modeLabel: "Standalone App · Trades Cash Recovery",
+      timeToLive: "~5 minutes",
+      audience: "Roofing, HVAC, plumbing, electrical & field-service owners",
+      prerequisites: [
+        "AMOS workspace account",
+        "QuickBooks or Stripe invoice export / connection",
+      ],
+      primaryActionLabel: "Launch in AMOS Apps",
+      primaryActionUrl: "https://app.amoslabs.com/apps",
+      methods: [
+        {
+          id: "ai-mcp",
+          label: "Run Daily Recovery via AMOS AI",
+          summary:
+            "Use AMOS MCP (list_overdue_invoices, draft_recovery_nudge, get_recovery_metrics) to prepare daily cash-recovery nudges automatically.",
+          steps: [
+            "Open Estimate & Invoice Recovery Desk from app.amoslabs.com/apps.",
+            "Run the prompt below (or schedule it every Monday/Thursday at 8am).",
+            "Approve & dispatch queued payment-link reminders in one click.",
+          ],
+          snippetTitle: "Copy-paste Cash Recovery AI prompt",
+          snippet: `List all overdue invoices over 15 days and stale estimates over 14 days in Estimate & Invoice Recovery Desk, draft tailored payment-link follow-ups, and park them in my approval queue.`,
+          actionLabel: "Open AMOS App Launcher",
+          actionUrl: "https://app.amoslabs.com/apps",
+        },
+      ],
+    },
+  },
+  {
+    slug: "amos-ceu-concierge",
+    name: "CEU & License Renewal Concierge",
+    tagline:
+      "Multi-profession license tracking, credit-hour gap alerts, and audit-ready renewal binders.",
+    description:
+      "Clones Nuvola's proven compliance gap engine into non-law-enforcement regulated professions (`amos-ceu-concierge`): Nurses, CPAs, Realtors, Insurance Producers, EMS, and licensed trades — with printable audit binders and approval-gated renewal reminders.",
+    category: "micro-business",
+    status: "live",
+    productShape: "standalone-app",
+    builder: "AMOS Labs",
+    pricingLabel: "$29/mo individual · $149/mo firm",
+    billingModel: "Standalone AMOS App + Stripe Connect",
+    launchUrl: "https://app.amoslabs.com/apps",
+    docsUrl: WHITEPAPER_URL,
+    source: "amos-catalog",
+    capabilities: [
+      "Multi-state profession tracking (Nursing, CPA, Real Estate, Insurance, Trades)",
+      "Real-time CE hour & mandatory ethics/specialty topic gap math",
+      "Printable & Markdown/JSON audit-ready renewal binders",
+    ],
+    governedRails: [
+      "Approval-gated staff renewal reminder emails",
+      "Immutable compliance receipt log",
+      "Agent-readable /.well-known/agent.json + /api/mcp (4 tools)",
+    ],
+    implementation: {
+      mode: "amos-module",
+      modeLabel: "Standalone App · Multi-Profession CE",
+      timeToLive: "~5 minutes",
+      audience: "Nurses, CPAs, Realtors, Insurance firms, clinics & trades",
+      prerequisites: ["AMOS workspace account"],
+      primaryActionLabel: "Launch in AMOS Apps",
+      primaryActionUrl: "https://app.amoslabs.com/apps",
+      methods: [
+        {
+          id: "ai-mcp",
+          label: "Audit Licenses via AMOS AI",
+          summary:
+            "Track every team member's license expiration and generate audit-ready renewal packets via /api/mcp.",
+          steps: [
+            "Open CEU & License Renewal Concierge from app.amoslabs.com/apps.",
+            "Add your licenses or upload completed CE certificates.",
+            "Ask AMOS to flag anyone expiring within 60 days and compile their renewal binder.",
+          ],
+          snippetTitle: "Copy-paste Compliance Concierge prompt",
+          snippet: `Run calculate_ce_gap across all tracked licenses expiring within 60 days, generate an audit-ready renewal binder, and queue friendly reminder emails for my approval.`,
+          actionLabel: "Open AMOS App Launcher",
+          actionUrl: "https://app.amoslabs.com/apps",
+        },
+      ],
+    },
+  },
+  {
+    slug: "amos-winback-engine",
+    name: "Review, Quote & Missed-Call Win-Back Engine",
+    tagline:
+      "Turn completed jobs into 5-star Google reviews, revive 30-day dead quotes, and catch missed calls.",
+    description:
+      "Built for local service businesses and marketing agencies (`amos-winback-engine`). Combines a Monday pipeline scorecard with three approval-gated outreach queues: Google review requests, 30-day dead-quote win-back sequences, and instant missed-call follow-ups.",
+    category: "micro-business",
+    status: "live",
+    productShape: "standalone-app",
+    builder: "AMOS Labs",
+    pricingLabel: "$79/mo per location",
+    billingModel: "Standalone AMOS App + Stripe Connect",
+    launchUrl: "https://app.amoslabs.com/apps",
+    docsUrl: WHITEPAPER_URL,
+    source: "amos-catalog",
+    capabilities: [
+      "Completed-job Google review request queue",
+      "30-day dead-quote win-back offer sequences",
+      "Missed-call instant text-back log & Monday pipeline scorecard",
+    ],
+    governedRails: [
+      "100% owner-approved outbound customer SMS/email",
+      "Multi-location agency tenant isolation",
+      "Agent-readable /.well-known/agent.json + /api/mcp (4 tools)",
+    ],
+    implementation: {
+      mode: "amos-module",
+      modeLabel: "Standalone App · Local Service Growth",
+      timeToLive: "~5 minutes",
+      audience: "Local service SMBs & marketing agencies",
+      prerequisites: [
+        "AMOS workspace account",
+        "Google Business Profile review URL",
+      ],
+      primaryActionLabel: "Launch in AMOS Apps",
+      primaryActionUrl: "https://app.amoslabs.com/apps",
+      methods: [
+        {
+          id: "ai-mcp",
+          label: "Run Weekly Win-Back via AMOS AI",
+          summary:
+            "Automate your Monday pipeline scorecard and queue review & dead-quote outreach via /api/mcp.",
+          steps: [
+            "Open Win-Back Engine from app.amoslabs.com/apps.",
+            "Schedule the prompt below every Monday morning.",
+            "Click Approve & Send on drafted SMS/emails to generate governed receipts.",
+          ],
+          snippetTitle: "Copy-paste Monday Win-Back prompt",
+          snippet: `Generate our Monday Pipeline Scorecard from Win-Back Engine, queue Google review requests for all jobs completed last week, and draft win-back offers for 30-day dead quotes for my approval.`,
+          actionLabel: "Open AMOS App Launcher",
+          actionUrl: "https://app.amoslabs.com/apps",
         },
       ],
     },
@@ -347,14 +859,16 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     tagline:
       "Field estimating, quote generation, and job operations tailored for roofing contractors.",
     description:
-      "Production vertical SaaS running on AMOS Managed Platform for commercial and residential roofing teams. Demonstrates how a single vertical business solution runs isolated on AMOS cloud infrastructure and can be licensed to peer contractors.",
+      "Production vertical SaaS running live on AMOS Managed Platform for commercial and residential roofing teams. Demonstrates how a complete standalone vertical app with its own UI runs isolated on AMOS cloud infrastructure and can be licensed to peer contractors.",
     category: "vertical-saas",
     status: "live",
+    productShape: "standalone-app",
     builder: "AMOS Labs",
     pricingLabel: "Commercial deployment",
     billingModel: "Hosted AMOS Vertical App",
     launchUrl: "https://amoslabs.com/developers",
     docsUrl: WHITEPAPER_URL,
+    source: "amos-catalog",
     capabilities: [
       "Automated roofing quote & proposal workflows",
       "Supplier catalog & job pipeline tracking",
@@ -382,11 +896,11 @@ const DEFAULT_CATALOG: CommercialListing[] = [
           id: "request-instance",
           label: "Deploy for Your Roofing Company",
           summary:
-            "Roofline provisions as an isolated, white-labeled tenant with your own domain, supplier catalog, and quote pipeline.",
+            "Roofline provisions as an isolated, white-labeled standalone app with your own domain, supplier catalog, and quote pipeline.",
           steps: [
             "Request a dedicated Roofline deployment (we provision your isolated tenant and custom domain).",
             "Upload your supplier price sheet and connect QuickBooks/Stripe.",
-            "Run estimates, proposals, and overdue-invoice follow-ups with owner approval on every customer send.",
+            "Launch Roofline directly from app.amoslabs.com/apps with owner approval on every customer send.",
           ],
           actionLabel: "Request Roofline Onboarding",
           actionUrl:
@@ -398,16 +912,19 @@ const DEFAULT_CATALOG: CommercialListing[] = [
           summary:
             "Use the exact same AMOS deploy manifest pattern (amos.yaml) to host and resell an HVAC, plumbing, or electrical vertical SaaS.",
           steps: [
-            "Add an amos.yaml manifest to your vertical app repo.",
+            "Add an amos.yaml manifest and /.well-known/agent.json to your vertical app repo.",
             "Deploy directly from your AI client using AMOS MCP deploy tools.",
             "Provision isolated multi-tenant workspaces and bill wholesale/retail over Stripe Connect.",
           ],
           snippetTitle: "Minimal amos.yaml vertical deploy manifest",
           snippet: `name: my-trade-os
-port: 3000
-healthcheck: /api/health
-env:
-  NODE_ENV: production`,
+services:
+  - name: web
+    dockerfile: Dockerfile
+    public: true
+    port: 3000
+    health_check:
+      path: /api/health`,
           actionLabel: "Read Build & Resell Guide",
           actionUrl: "https://amoslabs.com/developers",
         },
@@ -423,11 +940,13 @@ env:
       "Vertical operating system built for dental groups on AMOS infrastructure with strict tenant isolation, governed AI workflows, and compliant operational tooling.",
     category: "vertical-saas",
     status: "live",
+    productShape: "standalone-app",
     builder: "Nuvola Networks",
     pricingLabel: "Enterprise / Practice plan",
     billingModel: "Hosted AMOS Vertical App",
     launchUrl: "https://amoslabs.com/developers",
     docsUrl: WHITEPAPER_URL,
+    source: "amos-catalog",
     capabilities: [
       "Practice operations & multi-location dashboards",
       "Governed AI workflows with human approval floors",
@@ -482,6 +1001,134 @@ env:
   },
 ];
 
+function formatCentsPrice(cents?: number): string | null {
+  if (!cents || cents <= 0) return null;
+  const dollars = cents / 100;
+  return Number.isInteger(dollars) ? `$${dollars}/mo` : `$${dollars.toFixed(2)}/mo`;
+}
+
+export function nuvolaItemToCommercialListing(
+  item: NuvolaCatalogItem,
+  fallbackInstallUrl = NUVOLA_ADDONS_URL,
+): CommercialListing {
+  const normalizedSlug = `nuvola-${item.slug.replace(/_/g, "-")}`;
+  const memberPrice = formatCentsPrice(item.member_monthly_price_cents);
+  const corpPrice = formatCentsPrice(item.monthly_price_cents);
+  let pricingLabel = "Free";
+  if (memberPrice && corpPrice) {
+    pricingLabel = `${memberPrice} member · ${corpPrice} academy`;
+  } else if (memberPrice) {
+    pricingLabel = `${memberPrice} member`;
+  } else if (corpPrice) {
+    pricingLabel = `${corpPrice} academy`;
+  }
+
+  const installUrl = item.install_url || fallbackInstallUrl;
+  const scopes = item.scopes_requested ?? [];
+  const toolNames = (item.tools ?? [])
+    .map((t) => t.name)
+    .filter((n): n is string => Boolean(n));
+
+  return {
+    slug: normalizedSlug,
+    nuvolaSlug: item.slug,
+    name: item.name,
+    tagline:
+      item.description?.split(".")[0]?.trim() ||
+      "Published Nuvola Academy Add-on synced directly from Nuvola.",
+    description:
+      item.description ||
+      "Published Nuvola Academy Add-on available inside member and academy Add-ons dashboards.",
+    category: "education",
+    status: "live",
+    productShape: item.launchable ? "hybrid" : "nuvola-addon",
+    builder: item.author || "Nuvola Networks",
+    pricingLabel,
+    billingModel:
+      item.tier === "free"
+        ? "Included for Nuvola Academies"
+        : "Nuvola Stripe Checkout · Creator Payout Ledger",
+    launchUrl: installUrl,
+    docsUrl: WHITEPAPER_URL,
+    agentCardUrl: item.agent_card_url ?? undefined,
+    source: "nuvola-sync",
+    capabilities:
+      toolNames.length > 0
+        ? toolNames.map((t) => `MCP tool: ${t}`)
+        : ["Signed HS256 Nuvola Academy Add-on"],
+    governedRails: [
+      scopes.length > 0
+        ? `Scoped Nuvola permissions: ${scopes.join(", ")}`
+        : "Per-academy consent & instant kill switch",
+      "Signed HS256 JWT launch & MCP isolation",
+      "Synced live from Nuvola Academy catalog",
+    ],
+    implementation: {
+      mode: "nuvola-addon",
+      modeLabel: item.launchable
+        ? "Nuvola Add-on · Standalone UI + SSO"
+        : "Nuvola Add-on · In-Platform",
+      timeToLive: "~2 minutes",
+      audience: "Nuvola Academy members & agency training coordinators",
+      prerequisites: ["Active Nuvola Academy login"],
+      primaryActionLabel: "Open Nuvola Add-ons",
+      primaryActionUrl: installUrl,
+      methods: [
+        {
+          id: "nuvola-sync-install",
+          label: "Enable in Nuvola Academy",
+          summary:
+            "Synced live from Nuvola Academy — enable or subscribe directly from your academy Add-ons sidebar.",
+          steps: [
+            "Sign in to your Nuvola Academy account.",
+            "Open Add-ons from the left sidebar and locate this add-on.",
+            "Approve plain-English permissions and click Open to launch via signed HS256 SSO.",
+          ],
+          actionLabel: "Open Nuvola Add-ons",
+          actionUrl: installUrl,
+        },
+      ],
+    },
+  };
+}
+
+export function mergeNuvolaCatalog(
+  baseCatalog: CommercialListing[],
+  nuvolaItems: NuvolaCatalogItem[],
+  installUrl = NUVOLA_ADDONS_URL,
+): CommercialListing[] {
+  if (!Array.isArray(nuvolaItems) || nuvolaItems.length === 0) {
+    return baseCatalog;
+  }
+
+  const merged = baseCatalog.map((item) => ({ ...item }));
+  const byNuvolaSlug = new Map<string, number>();
+  merged.forEach((item, idx) => {
+    if (item.nuvolaSlug) byNuvolaSlug.set(item.nuvolaSlug, idx);
+  });
+
+  for (const live of nuvolaItems) {
+    if (!live || typeof live.slug !== "string" || typeof live.name !== "string") {
+      continue;
+    }
+    const existingIdx = byNuvolaSlug.get(live.slug);
+    if (existingIdx !== undefined) {
+      const existing = merged[existingIdx];
+      merged[existingIdx] = {
+        ...existing,
+        status: "live",
+        source: "nuvola-sync",
+        launchUrl: live.install_url || existing.launchUrl,
+        agentCardUrl: live.agent_card_url ?? existing.agentCardUrl,
+      };
+    } else {
+      merged.push(nuvolaItemToCommercialListing(live, installUrl));
+    }
+  }
+
+  return merged;
+}
+
 export function getCommercialCatalog(): CommercialListing[] {
   const raw = process.env.AMOS_MARKETPLACE_CATALOG_JSON;
   if (!raw || !raw.trim()) {
@@ -509,22 +1156,57 @@ export function getCommercialCatalog(): CommercialListing[] {
   }
 }
 
-export function getListingBySlug(slug: string): CommercialListing | undefined {
-  return getCommercialCatalog().find((item) => item.slug === slug);
+export async function getSyncedCommercialCatalog(): Promise<CommercialListing[]> {
+  const base = getCommercialCatalog();
+  if (process.env.AMOS_DISABLE_NUVOLA_SYNC === "1") {
+    return base;
+  }
+  const feedUrl = process.env.NUVOLA_CATALOG_URL || DEFAULT_NUVOLA_FEED_URL;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2500);
+  try {
+    const res = await fetch(feedUrl, {
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+      next: { revalidate: 300 },
+    });
+    if (!res.ok) return base;
+    const data = (await res.json()) as {
+      install_url?: string;
+      listings?: NuvolaCatalogItem[];
+    };
+    if (!Array.isArray(data?.listings)) return base;
+    return mergeNuvolaCatalog(base, data.listings, data.install_url);
+  } catch {
+    return base;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
-export function filterCatalog(params?: {
-  category?: string;
-  query?: string;
-}): CommercialListing[] {
-  let items = getCommercialCatalog();
+export function getListingBySlug(
+  slug: string,
+  items?: CommercialListing[],
+): CommercialListing | undefined {
+  const list = items ?? getCommercialCatalog();
+  return list.find((item) => item.slug === slug);
+}
+
+export function filterCatalog(
+  params?: {
+    category?: string;
+    query?: string;
+  },
+  items?: CommercialListing[],
+): CommercialListing[] {
+  let result = items ?? getCommercialCatalog();
   const cat = params?.category?.trim().toLowerCase();
   if (cat && cat !== "all") {
-    items = items.filter((item) => item.category === cat);
+    result = result.filter((item) => item.category === cat);
   }
   const q = params?.query?.trim().toLowerCase();
   if (q) {
-    items = items.filter(
+    result = result.filter(
       (item) =>
         item.name.toLowerCase().includes(q) ||
         item.tagline.toLowerCase().includes(q) ||
@@ -532,5 +1214,5 @@ export function filterCatalog(params?: {
         item.builder.toLowerCase().includes(q),
     );
   }
-  return items;
+  return result;
 }

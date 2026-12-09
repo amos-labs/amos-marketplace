@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { getCommercialCatalog } from "@/lib/catalog";
+import { getSyncedCommercialCatalog } from "@/lib/catalog";
 import CatalogGrid from "@/components/CatalogGrid";
 
-export default function AppsDirectoryPage() {
-  const items = getCommercialCatalog();
+export default async function AppsDirectoryPage() {
+  const items = await getSyncedCommercialCatalog();
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
@@ -16,9 +16,10 @@ export default function AppsDirectoryPage() {
             Commercial Apps &amp; Micro-Businesses
           </h1>
           <p className="mt-2 max-w-2xl text-[var(--muted)]">
-            Live vertical SaaS, Nuvola Add-ons, and AI-operated micro-businesses
-            running on AMOS governed rails — isolated per tenant with PostgreSQL
-            FORCE RLS, Stripe Connect billing, and Plumbline proof receipts.
+            Live standalone vertical apps, Nuvola Academy Add-ons (synced live),
+            and AI-operated micro-businesses running on AMOS governed rails —
+            isolated per tenant with PostgreSQL FORCE RLS, Stripe Connect
+            billing, and Plumbline proof receipts.
           </p>
         </div>
         <Link
