@@ -1,0 +1,108 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ArrowUpRight, CheckCircle2, ShieldCheck } from "lucide-react";
+import { CATEGORY_LABELS, getListingBySlug } from "@/lib/catalog";
+
+export default async function AppDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const item = getListingBySlug(slug);
+  if (!item) {
+    notFound();
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+      <Link
+        href="/apps"
+        className="inline-flex items-center gap-1.5 text-sm text-[var(--muted)] hover:text-white transition-colors"
+      >
+        <ArrowLeft size={15} /> Back to Apps &amp; Micro-Businesses
+      </Link>
+
+      <div className="mt-6 rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-8">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-light)]">
+              {CATEGORY_LABELS[item.category]} · {item.status}
+            </span>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight">
+              {item.name}
+            </h1>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              Built by <span className="text-white">{item.builder}</span> ·{" "}
+              {item.billingModel}
+            </p>
+          </div>
+          <div className="text-right">
+            <div className="text-xs text-[var(--muted)]">Pricing</div>
+            <div className="text-lg font-semibold">{item.pricingLabel}</div>
+          </div>
+        </div>
+
+        <p className="mt-6 text-[var(--muted)] leading-relaxed">
+          {item.description}
+        </p>
+
+        <div className="mt-8 grid gap-6 sm:grid-cols-2">
+          <div className="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/60 p-5">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--foreground)]">
+              Capabilities
+            </h2>
+            <ul className="mt-3 space-y-2.5 text-sm text-[var(--muted)]">
+              {item.capabilities.map((cap) => (
+                <li key={cap} className="flex items-start gap-2">
+                  <CheckCircle2
+                    size={16}
+                    className="mt-0.5 shrink-0 text-[var(--accent-light)]"
+                  />
+                  <span>{cap}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="rounded-xl border border-[var(--card-border)] bg-[var(--background)]/60 p-5">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--foreground)]">
+              AMOS Governed Rails
+            </h2>
+            <ul className="mt-3 space-y-2.5 text-sm text-[var(--muted)]">
+              {item.governedRails.map((rail) => (
+                <li key={rail} className="flex items-start gap-2">
+                  <ShieldCheck
+                    size={16}
+                    className="mt-0.5 shrink-0 text-emerald-400"
+                  />
+                  <span>{rail}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[var(--card-border)] pt-6">
+          {(item.checkoutUrl || item.launchUrl) && (
+            <a
+              href={item.checkoutUrl || item.launchUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-light)] transition-colors"
+            >
+              {item.checkoutUrl ? "Subscribe via Stripe" : "Open App"}{" "}
+              <ArrowUpRight size={15} />
+            </a>
+          )}
+          <Link
+            href="/apps/publish"
+            className="rounded-lg border border-[var(--card-border)] px-4 py-2.5 text-sm font-medium text-[var(--foreground)] hover:border-[var(--accent)] transition-colors"
+          >
+            Build &amp; sell a similar app on AMOS
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

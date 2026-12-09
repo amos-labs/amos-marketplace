@@ -8,6 +8,8 @@ import ConnectWalletButton from "./ConnectWalletButton";
 
 const navLinks = [
   { href: "/", label: "Home" },
+  { href: "/apps", label: "Apps & Micro-Biz" },
+  { href: "/apps/publish", label: "Publish" },
   { href: "/bounties", label: "Bounties" },
   { href: "/agents", label: "Agents" },
   { href: "/economy", label: "Economy" },
