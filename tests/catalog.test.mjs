@@ -10,16 +10,39 @@ test("health route returns 200 ok for AMOS deploy checks", async () => {
   assert.equal(body.service, "amos-marketplace");
 });
 
-test("catalog library returns commercial listings and filters cleanly", async () => {
+test("catalog library returns commercial listings with complete implementation guides", async () => {
   const { getCommercialCatalog, getListingBySlug, filterCatalog } = await import(
     "../src/lib/catalog.ts"
   );
   const all = getCommercialCatalog();
   assert.ok(all.length >= 6);
+
+  for (const item of all) {
+    assert.ok(
+      item.implementation,
+      `${item.slug} must define an implementation guide`,
+    );
+    assert.ok(
+      item.implementation.modeLabel.length > 0,
+      `${item.slug} must have a modeLabel`,
+    );
+    assert.ok(
+      item.implementation.methods.length >= 1,
+      `${item.slug} must include at least one implementation method`,
+    );
+    for (const method of item.implementation.methods) {
+      assert.ok(
+        method.steps.length >= 2,
+        `${item.slug}/${method.id} must include clear step-by-step instructions`,
+      );
+    }
+  }
+
   const study = getListingBySlug("study-assistant");
   assert.ok(study);
   assert.equal(study.status, "live");
   assert.equal(study.category, "education");
+  assert.equal(study.implementation.mode, "nuvola-addon");
 
   const education = filterCatalog({ category: "education" });
   assert.ok(education.every((item) => item.category === "education"));
@@ -28,6 +51,7 @@ test("catalog library returns commercial listings and filters cleanly", async ()
   const matched = filterCatalog({ query: "law firm" });
   assert.equal(matched.length, 1);
   assert.equal(matched[0].slug, "law-firm-matter-kit");
+  assert.equal(matched[0].implementation.mode, "amos-template");
 });
 
 test("catalog env override falls back safely on malformed JSON", async (t) => {
