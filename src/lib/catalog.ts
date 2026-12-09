@@ -505,6 +505,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     billingModel: "AMOS Managed Platform + Stripe Connect",
     launchUrl: "https://amos-labs-amos-rfp-radar.custom.amoslabs.com",
     liveAppUrl: "https://amos-labs-amos-rfp-radar.custom.amoslabs.com",
+    checkoutUrl: "https://buy.stripe.com/4gM14ngCMbS32lRbYB5os05",
     agentCardUrl:
       "https://amos-labs-amos-rfp-radar.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
@@ -583,6 +584,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     billingModel: "AMOS Managed Platform + Stripe Connect",
     launchUrl: "https://amos-labs-amos-crm-funnel.custom.amoslabs.com",
     liveAppUrl: "https://amos-labs-amos-crm-funnel.custom.amoslabs.com",
+    checkoutUrl: "https://buy.stripe.com/9B63cvaeocW7bWr9Qt5os02",
     agentCardUrl:
       "https://amos-labs-amos-crm-funnel.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
@@ -660,6 +662,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     billingModel: "Standalone AMOS App + Stripe Connect",
     launchUrl: "https://amos-labs-amos-law-intake.custom.amoslabs.com",
     liveAppUrl: "https://amos-labs-amos-law-intake.custom.amoslabs.com",
+    checkoutUrl: "https://buy.stripe.com/28EaEXfyI7BN0dJ1jX5os00",
     agentCardUrl:
       "https://amos-labs-amos-law-intake.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
@@ -736,6 +739,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     billingModel: "Standalone AMOS App + Stripe Connect",
     launchUrl: "https://amos-labs-amos-invoice-recovery.custom.amoslabs.com",
     liveAppUrl: "https://amos-labs-amos-invoice-recovery.custom.amoslabs.com",
+    checkoutUrl: "https://buy.stripe.com/4gM7sL86g8FR9Oj1jX5os01",
     agentCardUrl:
       "https://amos-labs-amos-invoice-recovery.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
@@ -795,6 +799,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     billingModel: "Standalone AMOS App + Stripe Connect",
     launchUrl: "https://amos-labs-amos-ceu-concierge.custom.amoslabs.com",
     liveAppUrl: "https://amos-labs-amos-ceu-concierge.custom.amoslabs.com",
+    checkoutUrl: "https://buy.stripe.com/28EcN55Y83lx4tZ8Mp5os03",
     agentCardUrl:
       "https://amos-labs-amos-ceu-concierge.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
@@ -851,6 +856,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     billingModel: "Standalone AMOS App + Stripe Connect",
     launchUrl: "https://amos-labs-amos-winback-engine.custom.amoslabs.com",
     liveAppUrl: "https://amos-labs-amos-winback-engine.custom.amoslabs.com",
+    checkoutUrl: "https://buy.stripe.com/3cIbJ1dqA7BNf8D1jX5os04",
     agentCardUrl:
       "https://amos-labs-amos-winback-engine.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
