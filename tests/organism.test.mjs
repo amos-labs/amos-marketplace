@@ -70,6 +70,12 @@ test("mergeLivePlatformEconomicPulse folds real-time incoming Stripe Connect vol
         marketplace_partner_bps: 1500,
         partner_commissions_earned_cents: 45_000
       },
+      sovereignty_tokens: {
+        amos_native_tokens_30d: 8_400_000,
+        frontier_scaffolding_tokens_30d: 1_600_000,
+        total_tokens_30d: 10_000_000,
+        sovereign_token_share_bps_30d: 8400
+      },
       monthly_connect_net_cents: {
         "2026-12": 149_500
       }
@@ -97,6 +103,10 @@ test("mergeLivePlatformEconomicPulse folds real-time incoming Stripe Connect vol
   const dec = merged.monthlyHistory.find((m) => m.month === "2026-12");
   assert.ok(dec);
   assert.equal(dec.oneTimeDollars, 465 + 1495);
+  assert.equal(dec.epoch, "organism-live");
+  assert.equal(merged.liveStream.sovereigntyTokens.amosNativeTokens30d, 8_400_000);
+  assert.equal(merged.liveStream.sovereigntyTokens.frontierScaffoldingTokens30d, 1_600_000);
+  assert.equal(merged.liveStream.sovereigntyTokens.sovereignTokenSharePct30d, 84.0);
 });
 
 test("verified Strategy Genes carry SHA-256 digests and stay within 4096-token budget", () => {

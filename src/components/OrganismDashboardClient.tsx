@@ -422,60 +422,101 @@ export default function OrganismDashboardClient({
                   snapshot.economicMetabolism.monthlyHistory.length - 1
                 ]?.month;
               return (
-                <div className="grid grid-cols-12 gap-1.5 sm:gap-2 items-end h-44 pt-4">
-                  {snapshot.economicMetabolism.monthlyHistory.map((pt) => {
-                    const mrrHeightPct = Math.round((pt.mrrDollars / maxTotal) * 100);
-                    const oneTimeHeightPct = Math.max(
-                      2,
-                      Math.round((pt.oneTimeDollars / maxTotal) * 100)
-                    );
-                    const isCurrent = pt.month === latestMonth;
-                    return (
-                      <div
-                        key={pt.month}
-                        className="flex flex-col items-center h-full justify-end group"
-                        title={`${pt.label}: $${pt.mrrDollars.toLocaleString()} MRR + $${pt.oneTimeDollars.toLocaleString()} transactional · ${pt.activeSubscriptions.toLocaleString()} active subs (${pt.momDeltaPct >= 0 ? "+" : ""}${pt.momDeltaPct}% MoM)`}
-                      >
-                        <div className="text-[10px] font-mono text-[var(--muted)] group-hover:text-white mb-1">
-                          ${Math.round(pt.totalMonthlyDollars / 1000)}k
-                        </div>
-                        <div className="w-full flex flex-col justify-end rounded-t overflow-hidden bg-white/5 h-28">
-                          <div
-                            style={{ height: `${oneTimeHeightPct}%` }}
-                            className="w-full bg-sky-400/75"
-                          />
-                          <div
-                            style={{ height: `${mrrHeightPct}%` }}
-                            className={`w-full ${
-                              isCurrent
-                                ? "bg-emerald-400 ring-1 ring-emerald-200"
-                                : "bg-emerald-500/75"
-                            }`}
-                          />
-                        </div>
+                <>
+                  {/* 3-Phase Epoch Band */}
+                  <div className="grid grid-cols-12 gap-1.5 sm:gap-2 text-[10px] font-mono mb-1">
+                    <div className="col-span-8 rounded border border-white/10 bg-white/[0.03] px-2 py-1 text-[var(--muted)] truncate">
+                      Jan–Aug · Pre-AI Commercial Baseline
+                    </div>
+                    <div className="col-span-3 rounded border border-indigo-400/30 bg-indigo-500/10 px-2 py-1 text-indigo-200 truncate">
+                      Sep–Nov · AI Transform
+                    </div>
+                    <div className="col-span-1 rounded border border-emerald-400/45 bg-emerald-500/15 px-1 py-1 text-center text-emerald-200 font-semibold truncate">
+                      ⚡ Live
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-12 gap-1.5 sm:gap-2 items-end h-44 pt-3">
+                    {snapshot.economicMetabolism.monthlyHistory.map((pt) => {
+                      const mrrHeightPct = Math.round((pt.mrrDollars / maxTotal) * 100);
+                      const oneTimeHeightPct = Math.max(
+                        2,
+                        Math.round((pt.oneTimeDollars / maxTotal) * 100)
+                      );
+                      const isCurrent = pt.month === latestMonth;
+                      const isTransform = pt.epoch === "ai-transformation";
+                      const isEpochCutover = pt.month === "2026-09" || pt.month === "2026-12";
+                      return (
                         <div
-                          className={`mt-1.5 text-[10px] font-mono ${
-                            isCurrent ? "text-emerald-300 font-semibold" : "text-[var(--muted)]"
+                          key={pt.month}
+                          className={`flex flex-col items-center h-full justify-end group ${
+                            isEpochCutover ? "border-l border-dashed border-white/25 pl-1" : ""
                           }`}
+                          title={`${pt.label} (${pt.epoch}): $${pt.mrrDollars.toLocaleString()} MRR + $${pt.oneTimeDollars.toLocaleString()} transactional · ${pt.activeSubscriptions.toLocaleString()} active subs (${pt.momDeltaPct >= 0 ? "+" : ""}${pt.momDeltaPct}% MoM)${pt.milestoneNote ? ` — ${pt.milestoneNote}` : ""}`}
                         >
-                          {pt.label.split(" ")[0]}
+                          <div className="text-[10px] font-mono text-[var(--muted)] group-hover:text-white mb-1">
+                            ${Math.round(pt.totalMonthlyDollars / 1000)}k
+                          </div>
+                          <div
+                            className={`w-full flex flex-col justify-end rounded-t overflow-hidden h-28 ${
+                              isCurrent
+                                ? "bg-emerald-500/10 ring-1 ring-emerald-300/60"
+                                : isTransform
+                                ? "bg-indigo-500/10 ring-1 ring-indigo-400/25"
+                                : "bg-white/5"
+                            }`}
+                          >
+                            <div
+                              style={{ height: `${oneTimeHeightPct}%` }}
+                              className="w-full bg-sky-400/75"
+                            />
+                            <div
+                              style={{ height: `${mrrHeightPct}%` }}
+                              className={`w-full ${
+                                isCurrent
+                                  ? "bg-emerald-400"
+                                  : isTransform
+                                  ? "bg-indigo-400/80"
+                                  : "bg-emerald-500/65"
+                              }`}
+                            />
+                          </div>
+                          <div
+                            className={`mt-1.5 text-[10px] font-mono ${
+                              isCurrent
+                                ? "text-emerald-300 font-semibold"
+                                : isTransform
+                                ? "text-indigo-200"
+                                : "text-[var(--muted)]"
+                            }`}
+                          >
+                            {pt.label.split(" ")[0]}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                </>
               );
             })()}
 
             <div className="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted)]">
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-3.5">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500/80 inline-block" />
-                  Recurring Subscription &amp; License MRR
+                  <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500/75 inline-block" />
+                  Pre-AI Baseline MRR
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-sm bg-indigo-400/80 inline-block" />
+                  AI Transformation MRR
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-sm bg-emerald-400 ring-1 ring-emerald-200 inline-block" />
+                  Organism &amp; Builder Fleet Live
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-sm bg-sky-400/80 inline-block" />
-                  Transactional Checkouts &amp; Metered Volume
+                  Transactional &amp; Connect Checkouts
                 </span>
               </div>
               <span className="font-mono text-emerald-300">
@@ -551,6 +592,54 @@ export default function OrganismDashboardClient({
             </div>
           </div>
         </div>
+
+        {/* Model Sovereignty & Frontier Scaffolding Meter */}
+        {(() => {
+          const sov = snapshot.economicMetabolism.liveStream.sovereigntyTokens;
+          const hasLiveMeter = sov.totalMeteredTokens30d > 0 && sov.sovereignTokenSharePct30d !== null;
+          const nativePct = hasLiveMeter ? sov.sovereignTokenSharePct30d ?? 0 : 100;
+          const frontierPct = hasLiveMeter ? Math.max(0, Number((100 - nativePct).toFixed(1))) : 0;
+          return (
+            <div className="rounded-xl border border-purple-400/25 bg-black/35 p-4 sm:p-5">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div>
+                  <div className="text-[11px] font-semibold uppercase tracking-widest text-purple-300">
+                    Sovereign Intelligence Telemetry · Native Qwen4-35B vs. Frontier Scaffolding
+                  </div>
+                  <p className="mt-1 text-xs text-gray-300 max-w-3xl">
+                    {sov.scaffoldingRoleNote}
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 font-mono text-xs shrink-0">
+                  <span className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-300">
+                    AMOS Native:{" "}
+                    {hasLiveMeter
+                      ? `${sov.amosNativeTokens30d.toLocaleString()} tok (${nativePct}%)`
+                      : `${(sov.organismSleepTokensProcessed / 1_000_000).toFixed(1)}M sleep-cycle tok`}
+                  </span>
+                  <span className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-amber-200">
+                    Frontier Verifier:{" "}
+                    {hasLiveMeter
+                      ? `${sov.frontierScaffoldingTokens30d.toLocaleString()} tok (${frontierPct}%)`
+                      : "Metering live via /economic-pulse"}
+                  </span>
+                </div>
+              </div>
+              <div className="mt-3 h-2.5 w-full rounded-full bg-white/10 overflow-hidden flex">
+                <div
+                  className="h-full bg-gradient-to-r from-emerald-400 to-purple-400 transition-all"
+                  style={{ width: `${Math.max(4, Math.min(100, nativePct))}%` }}
+                />
+                {frontierPct > 0 && (
+                  <div
+                    className="h-full bg-amber-400/80 transition-all"
+                    style={{ width: `${frontierPct}%` }}
+                  />
+                )}
+              </div>
+            </div>
+          );
+        })()}
 
         {/* Sanitized Revenue Tracks Table */}
         <div className="overflow-x-auto rounded-xl border border-white/10 bg-black/30">
@@ -869,7 +958,7 @@ export default function OrganismDashboardClient({
                 </div>
 
                 {/* Per-Family 8-Row Visual Bar Matrix */}
-                {activeRun.id === "stage1-1-qwen4-all8-20261209" && (
+                {activeRun.perFamily.length > 0 && (
                   <div className="rounded-xl border border-[var(--card-border)] bg-black/25 p-5">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                       <h4 className="text-sm font-semibold">
@@ -982,7 +1071,11 @@ export default function OrganismDashboardClient({
                                 {pct(suite.basePassRate)}
                               </span>{" "}
                               &rarr;{" "}
-                              <span className="text-emerald-300 font-semibold">
+                              <span
+                                className={`font-semibold ${
+                                  suite.delta >= -0.001 ? "text-emerald-300" : "text-amber-300"
+                                }`}
+                              >
                                 {pct(suite.candidatePassRate)}
                               </span>
                             </div>

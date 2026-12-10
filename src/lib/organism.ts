@@ -121,6 +121,7 @@ export interface PublicRepoRecord {
 export interface MonthlyEconomicPoint {
   month: string; // YYYY-MM
   label: string;
+  epoch: "legacy-baseline" | "ai-transformation" | "organism-live";
   mrrDollars: number;
   oneTimeDollars: number;
   totalMonthlyDollars: number;
@@ -140,6 +141,15 @@ export interface EconomicTrackRecord {
   refundOrOverdueNote: string;
 }
 
+export interface SovereigntyTokenTelemetry {
+  amosNativeTokens30d: number;
+  frontierScaffoldingTokens30d: number;
+  totalMeteredTokens30d: number;
+  sovereignTokenSharePct30d: number | null;
+  organismSleepTokensProcessed: number;
+  scaffoldingRoleNote: string;
+}
+
 export interface LiveEconomicStreamSummary {
   pulseEndpointConnected: boolean;
   lastSyncedAt: string;
@@ -154,6 +164,7 @@ export interface LiveEconomicStreamSummary {
   liveConversions30d: number;
   liveRenewals30d: number;
   partnerAttributedConversions: number;
+  sovereigntyTokens: SovereigntyTokenTelemetry;
 }
 
 export interface BuilderIncentiveSummary {
@@ -648,8 +659,39 @@ export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
     generalBenchmarks: {
       status: "running",
       summaryNote:
-        "Paired zero-confound A/B anti-forgetting suite running on RTX PRO 6000 Blackwell across Official Harbor Terminal-Bench 2.0 (terminus-2), OpenAI HumanEval, GSM8K, MMLU-Pro, and Google IFEval.",
-      suites: []
+        "Paired zero-confound A/B anti-forgetting suite running on RTX PRO 6000 Blackwell: MMLU-Pro (+7.1% lift) and GSM8K (0.0% drift) confirm general reasoning is intact, while HumanEval (-12.5%) isolated pure-coding drift from 0% coding rows — directly motivating Stage-1.3's 50/50 coding co-training & Harbor SWE-bench/Terminal-Bench gates (amos-organism#141). IFEval & Harbor Terminal-Bench 2.0 completing now.",
+      suites: [
+        {
+          id: "mmlu_pro",
+          label: "MMLU-Pro (10-Way)",
+          items: 28,
+          basePassRate: 14 / 28,
+          candidatePassRate: 16 / 28,
+          delta: 2 / 28,
+          pairedWins: 4,
+          pairedLosses: 2
+        },
+        {
+          id: "gsm8k",
+          label: "GSM8K Math",
+          items: 24,
+          basePassRate: 22 / 24,
+          candidatePassRate: 22 / 24,
+          delta: 0,
+          pairedWins: 0,
+          pairedLosses: 0
+        },
+        {
+          id: "humaneval",
+          label: "OpenAI HumanEval",
+          items: 24,
+          basePassRate: 22 / 24,
+          candidatePassRate: 19 / 24,
+          delta: -3 / 24,
+          pairedWins: 1,
+          pairedLosses: 4
+        }
+      ]
     },
     perFamily: STAGE_1_2_FAMILIES
   },
@@ -799,7 +841,16 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
     liveConversions24h: 0,
     liveConversions30d: 0,
     liveRenewals30d: 0,
-    partnerAttributedConversions: 0
+    partnerAttributedConversions: 0,
+    sovereigntyTokens: {
+      amosNativeTokens30d: 0,
+      frontierScaffoldingTokens30d: 0,
+      totalMeteredTokens30d: 0,
+      sovereignTokenSharePct30d: null,
+      organismSleepTokensProcessed: 28_842_000,
+      scaffoldingRoleNote:
+        "Frontier models act strictly as temporary coding & bounty verifiers whose critiques consolidate into native Qwen4-35B weights each sleep cycle."
+    }
   },
   builderIncentives: {
     directMerchantKeepNote:
@@ -815,6 +866,7 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
     {
       month: "2026-01",
       label: "Jan 26",
+      epoch: "legacy-baseline",
       mrrDollars: 31_350,
       oneTimeDollars: 4_089,
       totalMonthlyDollars: 35_439,
@@ -824,6 +876,7 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
     {
       month: "2026-02",
       label: "Feb 26",
+      epoch: "legacy-baseline",
       mrrDollars: 31_309,
       oneTimeDollars: 4_440,
       totalMonthlyDollars: 35_749,
@@ -833,6 +886,7 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
     {
       month: "2026-03",
       label: "Mar 26",
+      epoch: "legacy-baseline",
       mrrDollars: 31_122,
       oneTimeDollars: 1_995,
       totalMonthlyDollars: 33_117,
@@ -842,6 +896,7 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
     {
       month: "2026-04",
       label: "Apr 26",
+      epoch: "legacy-baseline",
       mrrDollars: 31_026,
       oneTimeDollars: 3_570,
       totalMonthlyDollars: 34_596,
@@ -851,6 +906,7 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
     {
       month: "2026-05",
       label: "May 26",
+      epoch: "legacy-baseline",
       mrrDollars: 30_979,
       oneTimeDollars: 2_180,
       totalMonthlyDollars: 33_159,
@@ -860,6 +916,7 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
     {
       month: "2026-06",
       label: "Jun 26",
+      epoch: "legacy-baseline",
       mrrDollars: 30_507,
       oneTimeDollars: 1_884,
       totalMonthlyDollars: 32_391,
@@ -869,6 +926,7 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
     {
       month: "2026-07",
       label: "Jul 26",
+      epoch: "legacy-baseline",
       mrrDollars: 26_944,
       oneTimeDollars: 3_715,
       totalMonthlyDollars: 30_659,
@@ -879,6 +937,7 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
     {
       month: "2026-08",
       label: "Aug 26",
+      epoch: "legacy-baseline",
       mrrDollars: 26_610,
       oneTimeDollars: 2_545,
       totalMonthlyDollars: 29_155,
@@ -888,15 +947,18 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
     {
       month: "2026-09",
       label: "Sep 26",
+      epoch: "ai-transformation",
       mrrDollars: 26_224,
       oneTimeDollars: 1_470,
       totalMonthlyDollars: 27_694,
       activeSubscriptions: 2_560,
-      momDeltaPct: -1.4
+      momDeltaPct: -1.4,
+      milestoneNote: "AI transformation & governed agentic operations initiated"
     },
     {
       month: "2026-10",
       label: "Oct 26",
+      epoch: "ai-transformation",
       mrrDollars: 26_172,
       oneTimeDollars: 1_810,
       totalMonthlyDollars: 27_982,
@@ -906,6 +968,7 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
     {
       month: "2026-11",
       label: "Nov 26",
+      epoch: "ai-transformation",
       mrrDollars: 26_079,
       oneTimeDollars: 710,
       totalMonthlyDollars: 26_789,
@@ -915,12 +978,13 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
     {
       month: "2026-12",
       label: "Dec 26",
+      epoch: "organism-live",
       mrrDollars: 26_113,
       oneTimeDollars: 465,
       totalMonthlyDollars: 26_578,
       activeSubscriptions: 2_522,
       momDeltaPct: 0.1,
-      milestoneNote: "MRR inflection (+0.1% MoM) + Day-1 launch of 11 new autonomous apps & extensions"
+      milestoneNote: "MRR inflection (+0.1% MoM) + Autonomous Organism & 11 new builder apps live"
     }
   ],
   revenueTracks: [
@@ -1079,44 +1143,6 @@ async function timedProbeJson(
   }
 }
 
-const ANONYMIZED_ORGAN_DISPLAY: Record<
-  string,
-  { name: string; pricingLabel: string }
-> = {
-  "nuvola-study-assistant": {
-    name: "Adaptive Syllabus & Knowledge Assistant Extension",
-    pricingLabel: "$9/mo user · $49/mo workspace"
-  },
-  "nuvola-promo-prep": {
-    name: "Credential & Assessment Coach Extension",
-    pricingLabel: "$19/mo user · $79/mo team"
-  },
-  "nuvola-audit-pack": {
-    name: "Compliance & Audit Readiness Extension",
-    pricingLabel: "$49/mo per organization"
-  },
-  "nuvola-ce-passport": {
-    name: "Multi-State Credential Reciprocity Extension",
-    pricingLabel: "$9/mo user · $29 filing packet"
-  },
-  "nuvola-roll-call": {
-    name: "Shift Briefing & Team Workflow Generator Extension",
-    pricingLabel: "$29/mo lead · $79/mo workspace"
-  },
-  "nuvola-instructor-studio": {
-    name: "Creator Content Studio & Demand Radar Extension",
-    pricingLabel: "$19/mo creator · revenue-share eligible"
-  }
-};
-
-function sanitizeOrganText(text: string): string {
-  return text
-    .replace(/\b(?:officers?|sergeants?|detectives?|chiefs?)\b/gi, "members")
-    .replace(/\b(?:academ(?:y|ies)|departments?|agencies)\b/gi, "organizations")
-    .replace(/\bcourses?\b/gi, "programs")
-    .replace(/\b(?:tcole|nuvola|classen)\b/gi, "platform");
-}
-
 function extractMcpToolsFromAgentCard(card: unknown, fallbackCapabilities: string[]): string[] {
   if (card && typeof card === "object") {
     const obj = card as Record<string, unknown>;
@@ -1169,16 +1195,16 @@ export async function probeEconomicOrgans(
       ]
     },
     {
-      slug: "multi-tenant-extension-host",
-      name: "Connected Multi-Tenant SaaS Host & Extension Feed",
+      slug: "nuvola-academy",
+      name: "Nuvola Academy (Vertical SaaS & Extension Host)",
       kind: "vertical-platform",
       url: "https://marketplace.amoslabs.com/apps",
       healthUrl: "https://marketplace.amoslabs.com/api/catalog",
       agentCardUrl: null,
       pricingLabel: "2,500+ Active Subscribers · Live Extension Feed",
       defaultTools: [
-        "host:plugin:launch (HS256 SSO)",
-        "host:plugin:call (Scoped MCP)",
+        "nuvola:plugin:launch (HS256 SSO)",
+        "nuvola:plugin:call (Scoped MCP)",
         "GET /api/catalog"
       ]
     }
@@ -1214,10 +1240,9 @@ export async function probeEconomicOrgans(
         timedProbeJson(agentCardUrl)
       ]);
       const tools = extractMcpToolsFromAgentCard(card.json, item.capabilities);
-      const anon = ANONYMIZED_ORGAN_DISPLAY[item.slug];
       return {
-        slug: item.slug.replace(/^nuvola-/, "ext-"),
-        name: anon ? anon.name : sanitizeOrganText(item.name),
+        slug: item.slug,
+        name: item.name,
         kind: item.productShape === "nuvola-addon" || item.category === "education"
           ? "platform-extension"
           : "standalone-micro-business",
@@ -1229,7 +1254,7 @@ export async function probeEconomicOrgans(
         latencyMs: health.latencyMs ?? card.latencyMs,
         mcpToolsCount: tools.length > 0 ? tools.length : 4,
         mcpTools: tools.length > 0 ? tools : ["discover_capabilities", "list_records", "propose_action", "submit_for_approval"],
-        pricingLabel: anon ? anon.pricingLabel : sanitizeOrganText(item.pricingLabel)
+        pricingLabel: item.pricingLabel
       };
     })
   );
@@ -1297,6 +1322,7 @@ export function mergeLivePlatformEconomicPulse({
   const obj = pulseJson as Record<string, unknown>;
   const eco = obj.ecosystem as Record<string, unknown> | undefined;
   const partner = obj.partner_flywheel as Record<string, unknown> | undefined;
+  const sov = obj.sovereignty_tokens as Record<string, unknown> | undefined;
   const monthlyConnect = obj.monthly_connect_net_cents as Record<string, unknown> | undefined;
 
   if (!eco) {
@@ -1311,6 +1337,19 @@ export function mergeLivePlatformEconomicPulse({
   const runningDeployments = Number(eco.running_app_deployments ?? 0);
   const connectedMerchants = Number(eco.connected_merchant_builders ?? 0);
 
+  const amosNativeTokens30d = Math.max(0, Number(sov?.amos_native_tokens_30d ?? 0));
+  const frontierScaffoldingTokens30d = Math.max(0, Number(sov?.frontier_scaffolding_tokens_30d ?? 0));
+  const totalMeteredTokens30d = Math.max(
+    amosNativeTokens30d + frontierScaffoldingTokens30d,
+    Number(sov?.total_tokens_30d ?? 0)
+  );
+  const sovereignTokenSharePct30d =
+    totalMeteredTokens30d > 0 && typeof sov?.sovereign_token_share_bps_30d === "number"
+      ? Number((sov.sovereign_token_share_bps_30d / 100).toFixed(1))
+      : totalMeteredTokens30d > 0
+      ? Number(((amosNativeTokens30d / totalMeteredTokens30d) * 100).toFixed(1))
+      : null;
+
   cloned.liveStream = {
     pulseEndpointConnected: true,
     lastSyncedAt: typeof obj.generated_at === "string" ? obj.generated_at : new Date().toISOString(),
@@ -1324,7 +1363,15 @@ export function mergeLivePlatformEconomicPulse({
     liveConversions24h: Number(eco.conversions_24h ?? 0),
     liveConversions30d: Number(eco.conversions_30d ?? 0),
     liveRenewals30d: Number(eco.renewals_30d ?? 0),
-    partnerAttributedConversions: Number(eco.partner_attributed_conversions_all_time ?? 0)
+    partnerAttributedConversions: Number(eco.partner_attributed_conversions_all_time ?? 0),
+    sovereigntyTokens: {
+      amosNativeTokens30d,
+      frontierScaffoldingTokens30d,
+      totalMeteredTokens30d,
+      sovereignTokenSharePct30d,
+      organismSleepTokensProcessed: cloned.liveStream.sovereigntyTokens.organismSleepTokensProcessed,
+      scaffoldingRoleNote: cloned.liveStream.sovereigntyTokens.scaffoldingRoleNote
+    }
   };
 
   if (partner) {
@@ -1380,6 +1427,7 @@ export function mergeLivePlatformEconomicPulse({
         cloned.monthlyHistory.push({
           month: monthKey,
           label,
+          epoch: "organism-live",
           mrrDollars: cloned.headline.liveMrrDollars,
           oneTimeDollars: Math.max(0, addDollars),
           totalMonthlyDollars: cloned.headline.liveMrrDollars + Math.max(0, addDollars),
