@@ -659,8 +659,18 @@ export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
     generalBenchmarks: {
       status: "running",
       summaryNote:
-        "Paired zero-confound A/B anti-forgetting suite running on RTX PRO 6000 Blackwell: MMLU-Pro (+7.1% lift) and GSM8K (0.0% drift) confirm general reasoning is intact, while HumanEval (-12.5%) isolated pure-coding drift from 0% coding rows — directly motivating Stage-1.3's 50/50 coding co-training & Harbor SWE-bench/Terminal-Bench gates (amos-organism#141). IFEval & Harbor Terminal-Bench 2.0 completing now.",
+        "All 4 General-Intelligence suites complete (100 paired items: Stage-1.2 78.0% vs. Base 77.0%, +1.0% net): Google IFEval (+8.3% lift), MMLU-Pro (+7.1% lift), and GSM8K (0.0% drift) confirm zero general-capability degradation, while HumanEval (-12.5%) isolated pure-coding drift from 0% coding rows — directly addressed by Stage-1.3's 4-pillar coding/math/general/governance curriculum (amos-organism#141 & #142). Official Harbor Terminal-Bench 2.0 Docker baseline completing now.",
       suites: [
+        {
+          id: "ifeval",
+          label: "Google IFEval",
+          items: 24,
+          basePassRate: 19 / 24,
+          candidatePassRate: 21 / 24,
+          delta: 2 / 24,
+          pairedWins: 3,
+          pairedLosses: 1
+        },
         {
           id: "mmlu_pro",
           label: "MMLU-Pro (10-Way)",
