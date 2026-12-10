@@ -617,7 +617,7 @@ const CURATED_PUBLIC_REPOS: Array<{
     name: "amos-protocol",
     layer: "Economic Organs & Protocol",
     fallbackDesc:
-      "Open frontier bounty, Relay, Oracle review, portable reputation, and Solana micro-settlement protocol research track.",
+      "Birthplace of Plumbline; Rust + Anchor Solana research track (protocol-math anti-monopoly caps, amos-relay, amos-oracle RSI-risk review).",
     license: "Apache-2.0"
   },
   {
