@@ -44,6 +44,13 @@ export default async function HomePage() {
         </div>
         <div className="flex flex-wrap gap-3">
           <Link
+            href="/organism"
+            className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-200 hover:bg-emerald-500/20 transition-colors"
+          >
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            Live Organism Observatory
+          </Link>
+          <Link
             href="/apps"
             className="rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-medium text-white hover:bg-[var(--accent-light)] transition-colors"
           >
