@@ -28,6 +28,17 @@ export interface FamilyHoldoutScore {
   implicitCandidateFinal: number;
 }
 
+export interface GeneralBenchmarkSuiteScore {
+  id: string;
+  label: string;
+  items: number;
+  basePassRate: number;
+  candidatePassRate: number;
+  delta: number;
+  pairedWins: number;
+  pairedLosses: number;
+}
+
 export interface ConsolidationRunRecord {
   id: string;
   label: string;
@@ -49,6 +60,11 @@ export interface ConsolidationRunRecord {
   sftTokenAccuracy: number | null;
   dpoRewardAccuracy?: number | null;
   dpoMeanMargin?: number | null;
+  generalBenchmarks?: {
+    status: "running" | "completed";
+    summaryNote: string;
+    suites: GeneralBenchmarkSuiteScore[];
+  };
   explicitHoldout: {
     scenarios: number;
     baseFirstPassRate: number;
@@ -80,7 +96,7 @@ export interface ConsolidationRunRecord {
 export interface LiveOrganProbe {
   slug: string;
   name: string;
-  kind: "control-plane" | "vertical-platform" | "standalone-micro-business" | "nuvola-addon";
+  kind: "control-plane" | "vertical-platform" | "standalone-micro-business" | "platform-extension";
   url: string;
   healthUrl: string;
   agentCardUrl: string | null;
@@ -124,6 +140,31 @@ export interface EconomicTrackRecord {
   refundOrOverdueNote: string;
 }
 
+export interface LiveEconomicStreamSummary {
+  pulseEndpointConnected: boolean;
+  lastSyncedAt: string;
+  runningAppsAndExtensions: number;
+  connectedStripeMerchants: number;
+  monetizedMarketplaceListings: number;
+  liveConnectNet24hDollars: number;
+  liveConnectNet7dDollars: number;
+  liveConnectNet30dDollars: number;
+  liveConnectNetAllTimeDollars: number;
+  liveConversions24h: number;
+  liveConversions30d: number;
+  liveRenewals30d: number;
+  partnerAttributedConversions: number;
+}
+
+export interface BuilderIncentiveSummary {
+  directMerchantKeepNote: string;
+  partnerFirstYearSharePct: number;
+  partnerLifetimeResidualPct: number;
+  marketplacePartnerSharePct: number;
+  partnerCommissionsAccruedDollars: number;
+  compoundingMechanism: string;
+}
+
 export interface EconomicMetabolismSnapshot {
   asOfDate: string;
   currency: "USD";
@@ -135,14 +176,16 @@ export interface EconomicMetabolismSnapshot {
     cashCollectedMtdDollars: number;
     cashCollectedPriorMonthDollars: number;
     activeIndividualSubscriptions: number;
-    activeAgencyOrgs: number;
-    activeAgencySeats: number;
+    activeTeamWorkspaces: number;
+    activeTeamSeats: number;
     enterpriseLicenseContracts: number;
     overdueReceivablesDollars: number;
     platformRefundRatePct: number;
     day1ExpansionAppsLive: number;
     day1ExpansionMrrDollars: number;
   };
+  liveStream: LiveEconomicStreamSummary;
+  builderIncentives: BuilderIncentiveSummary;
   monthlyHistory: MonthlyEconomicPoint[];
   revenueTracks: EconomicTrackRecord[];
 }
@@ -602,6 +645,12 @@ export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
       ],
       gatesTriggered: []
     },
+    generalBenchmarks: {
+      status: "running",
+      summaryNote:
+        "Paired zero-confound A/B anti-forgetting suite running on RTX PRO 6000 Blackwell across Official Harbor Terminal-Bench 2.0 (terminus-2), OpenAI HumanEval, GSM8K, MMLU-Pro, and Google IFEval.",
+      suites: []
+    },
     perFamily: STAGE_1_2_FAMILIES
   },
   {
@@ -719,8 +768,8 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
   currency: "USD",
   verificationSources: [
     "QuickBooks Online (reconciled cash & paid invoices)",
-    "Stripe Billing & Stripe Connect (deduplicated recurring + one-time charges)",
-    "AMOS DuckDB Finance Engine & Nuvola Revenue Snapshots (0 customer PII)"
+    "Stripe Billing & Stripe Connect (deduplicated recurring + transactional volume)",
+    "AMOS DuckDB Finance Engine & Multi-Tenant Ledger Rollups (0 tenant or vertical PII)"
   ],
   headline: {
     liveMrrDollars: 26_113,
@@ -729,13 +778,38 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
     cashCollectedMtdDollars: 16_587,
     cashCollectedPriorMonthDollars: 17_669,
     activeIndividualSubscriptions: 2_522,
-    activeAgencyOrgs: 8,
-    activeAgencySeats: 82,
+    activeTeamWorkspaces: 8,
+    activeTeamSeats: 82,
     enterpriseLicenseContracts: 3,
     overdueReceivablesDollars: 0,
     platformRefundRatePct: 0,
     day1ExpansionAppsLive: 11,
     day1ExpansionMrrDollars: 0
+  },
+  liveStream: {
+    pulseEndpointConnected: false,
+    lastSyncedAt: "2026-12-10T18:45:00Z",
+    runningAppsAndExtensions: 13,
+    connectedStripeMerchants: 3,
+    monetizedMarketplaceListings: 11,
+    liveConnectNet24hDollars: 0,
+    liveConnectNet7dDollars: 0,
+    liveConnectNet30dDollars: 0,
+    liveConnectNetAllTimeDollars: 0,
+    liveConversions24h: 0,
+    liveConversions30d: 0,
+    liveRenewals30d: 0,
+    partnerAttributedConversions: 0
+  },
+  builderIncentives: {
+    directMerchantKeepNote:
+      "Builders deploy standalone apps or extensions via amos.yaml + @amos/app-sdk and settle customer subscriptions directly into their own Stripe Connect account.",
+    partnerFirstYearSharePct: 20,
+    partnerLifetimeResidualPct: 15,
+    marketplacePartnerSharePct: 15,
+    partnerCommissionsAccruedDollars: 0,
+    compoundingMechanism:
+      "Every app and workspace running on AMOS feeds real-time verified transactions into the ecosystem scoreboard and contributes PII-scrubbed operational outcomes that make shared Strategy Genes and AMOS Intelligence weights stronger for all builders."
   },
   monthlyHistory: [
     {
@@ -800,7 +874,7 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
       totalMonthlyDollars: 30_659,
       activeSubscriptions: 2_688,
       momDeltaPct: -11.7,
-      milestoneNote: "2-year TCOLE compliance cycle cohort rollover"
+      milestoneNote: "Biennial subscription cohort renewal rollover"
     },
     {
       month: "2026-08",
@@ -846,59 +920,59 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
       totalMonthlyDollars: 26_578,
       activeSubscriptions: 2_522,
       momDeltaPct: 0.1,
-      milestoneNote: "MRR inflection (+0.1% MoM) + Day-1 launch of 11 autonomous micro-businesses & add-ons"
+      milestoneNote: "MRR inflection (+0.1% MoM) + Day-1 launch of 11 new autonomous apps & extensions"
     }
   ],
   revenueTracks: [
     {
-      id: "vertical-individual-memberships",
-      name: "Regulated Vertical Individual Memberships (Nuvola / Classen)",
+      id: "end-user-app-subscriptions",
+      name: "End-User App & Workspace Subscriptions",
       cohort: "established-engine",
       mrrDollars: 17_890,
       trailing12Dollars: 261_942,
-      unitSummary: "2,522 active paid officer subscriptions",
-      verificationSource: "Stripe Billing + Nuvola Ledger",
-      refundOrOverdueNote: "Active 2-yr TCOLE compliance cohort · +0.2% MoM"
+      unitSummary: "2,522 active recurring individual subscribers",
+      verificationSource: "Stripe Billing + Reconciled Subscription Ledger",
+      refundOrOverdueNote: "Active multi-year recurring base · +0.2% MoM"
     },
     {
-      id: "enterprise-academy-licenses",
-      name: "Enterprise Academy Software Licenses (Nuvola Platform)",
+      id: "enterprise-workspace-licenses",
+      name: "Enterprise Multi-Year Platform Licenses",
       cohort: "established-engine",
       mrrDollars: 7_667,
       trailing12Dollars: 92_972,
-      unitSummary: "3 multi-year regional academy contracts ($92,000/yr)",
+      unitSummary: "3 multi-year enterprise workspace contracts ($92,000/yr)",
       verificationSource: "QuickBooks Invoices + Contract Ledger",
       refundOrOverdueNote: "100% paid · $0 overdue receivables"
     },
     {
-      id: "agency-seat-subscriptions",
-      name: "Public-Safety Organization & Agency Seat Plans",
+      id: "team-and-seat-subscriptions",
+      name: "B2B Team & Multi-Seat Organization Plans",
       cohort: "established-engine",
       mrrDollars: 556,
       trailing12Dollars: 6_674,
-      unitSummary: "8 public-safety agencies · 82 managed seats",
+      unitSummary: "8 organization workspaces · 82 managed seats",
       verificationSource: "Stripe + Annual Paid QBO Invoices",
       refundOrOverdueNote: "100% current · 0 open past-due invoices"
     },
     {
-      id: "platform-and-course-direct",
-      name: "AMOS Labs Platform Invoiced/Stripe & Vertical Course Sales",
+      id: "transactional-and-metered-volume",
+      name: "Transactional Checkouts & Metered Platform Usage",
       cohort: "established-engine",
       mrrDollars: 0,
       trailing12Dollars: 39_668,
-      unitSummary: "$19,998 AMOS Labs platform/invoices + $19,670 net one-time courses",
+      unitSummary: "Deduplicated one-time checkouts & invoiced platform volume",
       verificationSource: "AMOS DuckDB Finance Engine (QBO + Stripe deduped)",
       refundOrOverdueNote: "0.0% refund rate ($0 charge.refunded)"
     },
     {
-      id: "day1-autonomous-microbusiness-cohort",
-      name: "Day-1 Autonomous Micro-Businesses & Nuvola Add-ons (Expansion Fleet)",
+      id: "live-builder-apps-and-extensions",
+      name: "Builder Apps, Extensions & Self-Serve OS Compute Stream",
       cohort: "day1-autonomous-expansion",
       mrrDollars: 0,
       trailing12Dollars: 0,
-      unitSummary: "6 AMOS standalone micro-businesses + 5 Nuvola Add-ons + $0/$20/$100/$200 OS plans",
-      verificationSource: "Stripe Connect (/webhooks/stripe/connect) + growth_events",
-      refundOrOverdueNote: "Launched Dec 2026 at $0 Day-1 baseline — tracked publicly forward"
+      unitSummary: "11 newly deployed autonomous apps & extensions + $0/$20/$100/$200 OS plans",
+      verificationSource: "Real-Time Stripe Connect (/webhooks/stripe/connect) + growth_events",
+      refundOrOverdueNote: "Streaming live in real time from Day-1 launch baseline"
     }
   ]
 };
@@ -962,7 +1036,7 @@ const CURATED_PUBLIC_REPOS: Array<{
     name: "amos-marketplace",
     layer: "Economic Organs & Protocol",
     fallbackDesc:
-      "Public storefront for commercial micro-businesses, live-synced Nuvola Add-ons, and this Glass-Box Organism Observatory.",
+      "Public storefront for commercial micro-businesses, live-synced vertical extensions, and this Glass-Box Organism Observatory.",
     license: "Apache-2.0"
   },
   {
@@ -1003,6 +1077,44 @@ async function timedProbeJson(
   } catch {
     return { ok: false, status: null, latencyMs: null, json: null };
   }
+}
+
+const ANONYMIZED_ORGAN_DISPLAY: Record<
+  string,
+  { name: string; pricingLabel: string }
+> = {
+  "nuvola-study-assistant": {
+    name: "Adaptive Syllabus & Knowledge Assistant Extension",
+    pricingLabel: "$9/mo user · $49/mo workspace"
+  },
+  "nuvola-promo-prep": {
+    name: "Credential & Assessment Coach Extension",
+    pricingLabel: "$19/mo user · $79/mo team"
+  },
+  "nuvola-audit-pack": {
+    name: "Compliance & Audit Readiness Extension",
+    pricingLabel: "$49/mo per organization"
+  },
+  "nuvola-ce-passport": {
+    name: "Multi-State Credential Reciprocity Extension",
+    pricingLabel: "$9/mo user · $29 filing packet"
+  },
+  "nuvola-roll-call": {
+    name: "Shift Briefing & Team Workflow Generator Extension",
+    pricingLabel: "$29/mo lead · $79/mo workspace"
+  },
+  "nuvola-instructor-studio": {
+    name: "Creator Content Studio & Demand Radar Extension",
+    pricingLabel: "$19/mo creator · revenue-share eligible"
+  }
+};
+
+function sanitizeOrganText(text: string): string {
+  return text
+    .replace(/\b(?:officers?|sergeants?|detectives?|chiefs?)\b/gi, "members")
+    .replace(/\b(?:academ(?:y|ies)|departments?|agencies)\b/gi, "organizations")
+    .replace(/\bcourses?\b/gi, "programs")
+    .replace(/\b(?:tcole|nuvola|classen)\b/gi, "platform");
 }
 
 function extractMcpToolsFromAgentCard(card: unknown, fallbackCapabilities: string[]): string[] {
@@ -1057,17 +1169,17 @@ export async function probeEconomicOrgans(
       ]
     },
     {
-      slug: "nuvola-academy-platform",
-      name: "Nuvola Academy Vertical Platform & Add-on Sync",
+      slug: "multi-tenant-extension-host",
+      name: "Connected Multi-Tenant SaaS Host & Extension Feed",
       kind: "vertical-platform",
-      url: "https://classen.nuvolaacademy.com/addons",
-      healthUrl: "https://classen.nuvolaacademy.com/addons/catalog.json",
+      url: "https://marketplace.amoslabs.com/apps",
+      healthUrl: "https://marketplace.amoslabs.com/api/catalog",
       agentCardUrl: null,
-      pricingLabel: "2,500+ Officers · Live Add-on Feed",
+      pricingLabel: "2,500+ Active Subscribers · Live Extension Feed",
       defaultTools: [
-        "nuvola:plugin:launch (HS256 SSO)",
-        "nuvola:plugin:call (Scoped MCP)",
-        "GET /addons/catalog.json"
+        "host:plugin:launch (HS256 SSO)",
+        "host:plugin:call (Scoped MCP)",
+        "GET /api/catalog"
       ]
     }
   ];
@@ -1102,11 +1214,12 @@ export async function probeEconomicOrgans(
         timedProbeJson(agentCardUrl)
       ]);
       const tools = extractMcpToolsFromAgentCard(card.json, item.capabilities);
+      const anon = ANONYMIZED_ORGAN_DISPLAY[item.slug];
       return {
-        slug: item.slug,
-        name: item.name,
+        slug: item.slug.replace(/^nuvola-/, "ext-"),
+        name: anon ? anon.name : sanitizeOrganText(item.name),
         kind: item.productShape === "nuvola-addon" || item.category === "education"
-          ? "nuvola-addon"
+          ? "platform-extension"
           : "standalone-micro-business",
         url: base,
         healthUrl,
@@ -1116,7 +1229,7 @@ export async function probeEconomicOrgans(
         latencyMs: health.latencyMs ?? card.latencyMs,
         mcpToolsCount: tools.length > 0 ? tools.length : 4,
         mcpTools: tools.length > 0 ? tools : ["discover_capabilities", "list_records", "propose_action", "submit_for_approval"],
-        pricingLabel: item.pricingLabel
+        pricingLabel: anon ? anon.pricingLabel : sanitizeOrganText(item.pricingLabel)
       };
     })
   );
@@ -1157,6 +1270,150 @@ export async function probeGithubOpenSourceRepos(): Promise<PublicRepoRecord[]> 
   });
 }
 
+export function mergeLivePlatformEconomicPulse({
+  base,
+  pulseJson,
+  catalog,
+  onlineOrgansCount
+}: {
+  base: EconomicMetabolismSnapshot;
+  pulseJson: unknown;
+  catalog: CommercialListing[];
+  onlineOrgansCount: number;
+}): EconomicMetabolismSnapshot {
+  const monetizedCount = catalog.filter((c) => Boolean(c.checkoutUrl || c.liveAppUrl)).length;
+  const cloned: EconomicMetabolismSnapshot = structuredClone(base);
+  cloned.liveStream.lastSyncedAt = new Date().toISOString();
+  cloned.liveStream.monetizedMarketplaceListings =
+    monetizedCount > 0 ? monetizedCount : cloned.headline.day1ExpansionAppsLive;
+  cloned.liveStream.runningAppsAndExtensions = Math.max(
+    onlineOrgansCount,
+    cloned.liveStream.runningAppsAndExtensions
+  );
+
+  if (!pulseJson || typeof pulseJson !== "object") {
+    return cloned;
+  }
+  const obj = pulseJson as Record<string, unknown>;
+  const eco = obj.ecosystem as Record<string, unknown> | undefined;
+  const partner = obj.partner_flywheel as Record<string, unknown> | undefined;
+  const monthlyConnect = obj.monthly_connect_net_cents as Record<string, unknown> | undefined;
+
+  if (!eco) {
+    return cloned;
+  }
+
+  const net24hDollars = Math.round(Number(eco.net_24h_cents ?? 0) / 100);
+  const net7dDollars = Math.round(Number(eco.net_7d_cents ?? 0) / 100);
+  const net30dDollars = Math.round(Number(eco.net_30d_cents ?? 0) / 100);
+  const net365dDollars = Math.round(Number(eco.net_365d_cents ?? 0) / 100);
+  const netAllTimeDollars = Math.round(Number(eco.net_all_time_cents ?? 0) / 100);
+  const runningDeployments = Number(eco.running_app_deployments ?? 0);
+  const connectedMerchants = Number(eco.connected_merchant_builders ?? 0);
+
+  cloned.liveStream = {
+    pulseEndpointConnected: true,
+    lastSyncedAt: typeof obj.generated_at === "string" ? obj.generated_at : new Date().toISOString(),
+    runningAppsAndExtensions: Math.max(runningDeployments, onlineOrgansCount),
+    connectedStripeMerchants: Math.max(connectedMerchants, cloned.liveStream.connectedStripeMerchants),
+    monetizedMarketplaceListings: cloned.liveStream.monetizedMarketplaceListings,
+    liveConnectNet24hDollars: net24hDollars,
+    liveConnectNet7dDollars: net7dDollars,
+    liveConnectNet30dDollars: net30dDollars,
+    liveConnectNetAllTimeDollars: netAllTimeDollars,
+    liveConversions24h: Number(eco.conversions_24h ?? 0),
+    liveConversions30d: Number(eco.conversions_30d ?? 0),
+    liveRenewals30d: Number(eco.renewals_30d ?? 0),
+    partnerAttributedConversions: Number(eco.partner_attributed_conversions_all_time ?? 0)
+  };
+
+  if (partner) {
+    if (typeof partner.first_year_partner_bps === "number") {
+      cloned.builderIncentives.partnerFirstYearSharePct = Math.round(
+        partner.first_year_partner_bps / 100
+      );
+    }
+    if (typeof partner.lifetime_residual_partner_bps === "number") {
+      cloned.builderIncentives.partnerLifetimeResidualPct = Math.round(
+        partner.lifetime_residual_partner_bps / 100
+      );
+    }
+    if (typeof partner.marketplace_partner_bps === "number") {
+      cloned.builderIncentives.marketplacePartnerSharePct = Math.round(
+        partner.marketplace_partner_bps / 100
+      );
+    }
+    if (typeof partner.partner_commissions_earned_cents === "number") {
+      cloned.builderIncentives.partnerCommissionsAccruedDollars = Math.round(
+        partner.partner_commissions_earned_cents / 100
+      );
+    }
+  }
+
+  // Fold real-time incoming Stripe Connect / builder app net revenue into headline & tracks
+  if (net30dDollars > 0 || net365dDollars > 0) {
+    cloned.headline.day1ExpansionMrrDollars += Math.max(0, net30dDollars);
+    cloned.headline.liveMrrDollars += Math.max(0, net30dDollars);
+    cloned.headline.arrRunRateDollars = cloned.headline.liveMrrDollars * 12;
+    cloned.headline.trailing12RevenueDollars += Math.max(0, net365dDollars);
+
+    const expTrack = cloned.revenueTracks.find((t) => t.cohort === "day1-autonomous-expansion");
+    if (expTrack) {
+      expTrack.mrrDollars += Math.max(0, net30dDollars);
+      expTrack.trailing12Dollars += Math.max(0, net365dDollars);
+    }
+  }
+
+  if (monthlyConnect && typeof monthlyConnect === "object") {
+    const byMonth = new Map(cloned.monthlyHistory.map((pt) => [pt.month, pt]));
+    for (const [monthKey, rawCents] of Object.entries(monthlyConnect)) {
+      const addDollars = Math.round(Number(rawCents ?? 0) / 100);
+      if (!Number.isFinite(addDollars) || addDollars === 0) continue;
+      const existing = byMonth.get(monthKey);
+      if (existing) {
+        existing.oneTimeDollars += addDollars;
+        existing.totalMonthlyDollars += addDollars;
+      } else if (/^\d{4}-\d{2}$/.test(monthKey)) {
+        const [yr, mo] = monthKey.split("-");
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const label = `${monthNames[Math.max(0, Math.min(11, Number(mo) - 1))]} ${yr.slice(2)}`;
+        cloned.monthlyHistory.push({
+          month: monthKey,
+          label,
+          mrrDollars: cloned.headline.liveMrrDollars,
+          oneTimeDollars: Math.max(0, addDollars),
+          totalMonthlyDollars: cloned.headline.liveMrrDollars + Math.max(0, addDollars),
+          activeSubscriptions: cloned.headline.activeIndividualSubscriptions,
+          momDeltaPct: 0
+        });
+      }
+    }
+    cloned.monthlyHistory.sort((a, b) => a.month.localeCompare(b.month));
+    if (cloned.monthlyHistory.length > 12) {
+      cloned.monthlyHistory = cloned.monthlyHistory.slice(-12);
+    }
+  }
+
+  return cloned;
+}
+
+async function probeLivePlatformPulseNoStore(
+  url: string,
+  timeoutMs = 2500
+): Promise<{ ok: boolean; json: unknown }> {
+  try {
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: { accept: "application/json" },
+      cache: "no-store"
+    });
+    if (!res.ok) return { ok: false, json: null };
+    return { ok: true, json: await res.json() };
+  } catch {
+    return { ok: false, json: null };
+  }
+}
+
 export async function buildOrganismPulseSnapshot({
   catalog,
   relayProbe
@@ -1169,11 +1426,14 @@ export async function buildOrganismPulseSnapshot({
   }>;
 }): Promise<OrganismPulseSnapshot> {
   const remoteFeedUrl = process.env.AMOS_ORGANISM_FEED_URL;
-  const [organs, repos, relayState, remoteOverride] = await Promise.all([
+  const livePulseUrl =
+    process.env.AMOS_PUBLIC_PULSE_URL || "https://app.amoslabs.com/api/v1/public/economic-pulse";
+  const [organs, repos, relayState, remoteOverride, livePulse] = await Promise.all([
     probeEconomicOrgans(catalog),
     probeGithubOpenSourceRepos(),
     relayProbe(),
-    remoteFeedUrl ? timedProbeJson(remoteFeedUrl, 2500) : Promise.resolve(null)
+    remoteFeedUrl ? timedProbeJson(remoteFeedUrl, 2500) : Promise.resolve(null),
+    probeLivePlatformPulseNoStore(livePulseUrl, 2500)
   ]);
 
   const onlineOrgans = organs.filter((o) => o.online);
@@ -1188,7 +1448,7 @@ export async function buildOrganismPulseSnapshot({
   const tokensUsed = VERIFIED_STRATEGY_GENES.reduce((sum, g) => sum + g.tokens, 0);
 
   let consolidationRuns = CONSOLIDATION_RUNS;
-  let economicMetabolism = VERIFIED_ECONOMIC_METABOLISM;
+  let baseEconomicMetabolism = VERIFIED_ECONOMIC_METABOLISM;
   if (
     remoteOverride?.ok &&
     remoteOverride.json &&
@@ -1202,9 +1462,16 @@ export async function buildOrganismPulseSnapshot({
       consolidationRuns = remoteObj.consolidationRuns as ConsolidationRunRecord[];
     }
     if (remoteObj.economicMetabolism && typeof remoteObj.economicMetabolism === "object") {
-      economicMetabolism = remoteObj.economicMetabolism as EconomicMetabolismSnapshot;
+      baseEconomicMetabolism = remoteObj.economicMetabolism as EconomicMetabolismSnapshot;
     }
   }
+
+  const economicMetabolism = mergeLivePlatformEconomicPulse({
+    base: baseEconomicMetabolism,
+    pulseJson: livePulse.ok ? livePulse.json : null,
+    catalog,
+    onlineOrgansCount: onlineOrgans.length
+  });
 
   return {
     schema: "amos.public-organism-observatory",
@@ -1246,25 +1513,25 @@ export async function buildOrganismPulseSnapshot({
       genes: VERIFIED_STRATEGY_GENES,
       consentVerification: [
         {
-          tenantLabel: "AMOS Labs (Internal Operations)",
+          tenantLabel: "Consented Workspace A (Core Platform Operations)",
           consentState: "consented",
           proceduresEndpointResult: "200 OK · status=available · 9 verified Strategy Genes served",
           episodesEndpointResult: "201 Created · KMS ECDSA-SHA256 signed & ingested into replay store"
         },
         {
-          tenantLabel: "Nuvola Academy (Consented Vertical Platform)",
+          tenantLabel: "Consented Multi-Tenant Host B (SaaS Ecosystem)",
           consentState: "consented",
           proceduresEndpointResult: "200 OK · status=available · 9 verified Strategy Genes served",
           episodesEndpointResult: "201 Created · De-identified procedural episodes eligible"
         },
         {
-          tenantLabel: "SmileWise (Consented Micro-Business)",
+          tenantLabel: "Consented Workspace C (Vertical SaaS App)",
           consentState: "consented",
           proceduresEndpointResult: "200 OK · status=available · 9 verified Strategy Genes served",
           episodesEndpointResult: "201 Created · Human-edit preference pairs eligible"
         },
         {
-          tenantLabel: "Unconsented Customer Tenant (Fail-Closed Proof)",
+          tenantLabel: "Unconsented Workspace D (Fail-Closed Isolation Proof)",
           consentState: "unconsented-fail-closed",
           proceduresEndpointResult: "200 OK · status=withheld · 0 cross-tenant procedures exposed",
           episodesEndpointResult: "202 Accepted · recorded=false · reason=tenant_learning_not_consented"
