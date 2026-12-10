@@ -12,9 +12,24 @@
     "catalog_api": "https://marketplace.amoslabs.com/api/catalog",
     "offerings_api": "https://marketplace.amoslabs.com/api/offerings",
     "publish": "https://marketplace.amoslabs.com/apps/publish",
+    "publish_api": "https://marketplace.amoslabs.com/api/publish",
     "health": "https://marketplace.amoslabs.com/api/health",
     "app_launcher": "https://app.amoslabs.com/apps",
     "nuvola_addons_feed": "https://classen.nuvolaacademy.com/addons/catalog.json"
+  },
+  "publish_contract": {
+    "endpoint": "https://marketplace.amoslabs.com/api/publish",
+    "method": "POST",
+    "content_type": "application/json",
+    "required_fields": ["name", "slug", "app_url", "pricing_label", "builder"],
+    "optional_fields": ["checkout_url", "landing_page_url", "repo_url", "category"],
+    "automated_checks": [
+      "GET {app_url}/api/health (HTTP 200, storageMode)",
+      "GET {app_url}/.well-known/agent.json (HTTP 200, mcp_endpoint, receipt_schema=amos.receipt.v2)",
+      "GET {app_url}/llms.txt (HTTP 200)",
+      "checkout_url matches https://buy.stripe.com/..."
+    ],
+    "target_offerings_repo": "amos-labs/amos-apps/offerings.json"
   },
   "documentation": {
     "llms_txt": "https://marketplace.amoslabs.com/llms.txt",

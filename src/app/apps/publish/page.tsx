@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Layers, ShieldCheck, Wallet } from "lucide-react";
+import { ArrowLeft, Bot, CreditCard, ShieldCheck } from "lucide-react";
+import PublishPortalClient from "@/components/PublishPortalClient";
+
+export const metadata: Metadata = {
+  title: "Publish Your App | AMOS Marketplace",
+  description:
+    "Self-serve app verification and publishing portal for @amos/app-sdk apps, Omarchy builders, and AI agents. Keep 95% via Stripe Connect.",
+};
 
 export default function PublishAppPage() {
   return (
-    <div className="mx-auto max-w-4xl px-4 sm:px-6 py-10">
+    <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10">
       <Link
         href="/apps"
         className="inline-flex items-center gap-1.5 text-sm text-[var(--muted)] hover:text-white transition-colors"
@@ -13,86 +21,39 @@ export default function PublishAppPage() {
 
       <section className="mt-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-[var(--accent-light)]">
-          For Builders, Operators &amp; Customer Verticals
+          Self-Serve App Verification &amp; Publish Portal
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-          Launch &amp; Sell on AMOS Governed Rails
+          Build, Verify &amp; Sell on AMOS Marketplace
         </h1>
-        <p className="mt-3 text-[var(--muted)] leading-relaxed">
-          Whether you are spinning up an AI-operated micro-business or packaging
-          an internal workflow your firm already uses (legal, dental, roofing,
-          training), AMOS provides the cloud runtime, tenant isolation, Stripe
-          Connect billing, and human approval gate out of the box.
+        <p className="mt-3 max-w-3xl text-[var(--muted)] leading-relaxed">
+          Scaffold a governed multi-tenant app with{" "}
+          <code className="text-[var(--foreground)]">@amos/app-sdk</code>,
+          connect Stripe Connect to keep 95% of every subscription, run live
+          automated readiness checks, and publish straight into the AMOS
+          Marketplace catalog — via this portal or programmatically via{" "}
+          <code className="text-[var(--foreground)]">POST /api/publish</code>.
         </p>
+
+        <div className="mt-5 flex flex-wrap gap-2.5 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-medium text-emerald-300">
+            <CreditCard size={13} />
+            Keep 95% via Stripe Connect
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 font-medium text-sky-300">
+            <ShieldCheck size={13} />
+            Live /api/health, agent.json &amp; llms.txt Verification
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/15 px-3 py-1 font-medium text-[var(--accent-light)]">
+            <Bot size={13} />
+            Agent-Callable POST /api/publish
+          </span>
+        </div>
       </section>
 
-      <div className="mt-8 grid gap-5 sm:grid-cols-3">
-        <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-6">
-          <Layers size={22} className="text-[var(--accent-light)]" />
-          <h2 className="mt-4 text-base font-semibold">
-            1. Provision a Business
-          </h2>
-          <p className="mt-2 text-sm text-[var(--muted)]">
-            Create an isolated tenant from Omarchy CLI (
-            <code>/company create</code>) or AMOS Dashboard — complete with
-            static <code>/s/{"{slug}"}</code> sites, custom domain TLS, or an{" "}
-            <code>amos.yaml</code> container deploy.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-6">
-          <Wallet size={22} className="text-emerald-400" />
-          <h2 className="mt-4 text-base font-semibold">
-            2. Connect Stripe Billing
-          </h2>
-          <p className="mt-2 text-sm text-[var(--muted)]">
-            Onboard Stripe Connect Express, mint recurring or one-time payment
-            links with automatic platform take-rate accounting, renewal MRR, and
-            refund tracking.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-[var(--card-border)] bg-[var(--card)] p-6">
-          <ShieldCheck size={22} className="text-sky-400" />
-          <h2 className="mt-4 text-base font-semibold">
-            3. List &amp; Compound
-          </h2>
-          <p className="mt-2 text-sm text-[var(--muted)]">
-            Publish your commercial listing here (or into vertical marketplaces
-            like Nuvola Add-ons) and monitor every business from one unified
-            cross-company portfolio inbox.
-          </p>
-        </div>
+      <div className="mt-8">
+        <PublishPortalClient />
       </div>
-
-      <section className="mt-8 rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-6">
-        <h2 className="text-lg font-semibold">Quickstart from Omarchy CLI</h2>
-        <pre className="mt-3 overflow-x-auto rounded-lg bg-[var(--background)] p-4 text-xs text-emerald-300">
-{`# 1. Authenticate with AMOS micro-business scopes
-./agent --login-mcp amos
-
-# 2. Spin up a new isolated micro-business under your identity
-/company create "My Niche Micro-Biz" my-niche-biz
-
-# 3. Monitor revenue, sites, and pending approvals across your portfolio
-/company portfolio
-/inbox sync`}
-        </pre>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <a
-            href="https://app.amoslabs.com"
-            className="rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-light)] transition-colors"
-          >
-            Open AMOS Dashboard
-          </a>
-          <a
-            href="mailto:rick@amoslabs.com?subject=AMOS%20Marketplace%20Listing"
-            className="rounded-lg border border-[var(--card-border)] px-4 py-2 text-sm font-medium text-[var(--foreground)] hover:border-[var(--accent)] transition-colors"
-          >
-            Request commercial catalog listing
-          </a>
-        </div>
-      </section>
     </div>
   );
 }
