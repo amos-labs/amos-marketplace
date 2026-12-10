@@ -102,6 +102,9 @@ export interface AmosOfferingRecord {
   promo_badge?: string | null;
   landing_page_url?: string;
   live_app_url?: string;
+  builder?: string;
+  repo_url?: string | null;
+  category?: ListingCategory;
 }
 
 export const CATEGORY_LABELS: Record<ListingCategory, string> = {
@@ -529,6 +532,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     launchUrl: "https://amos-labs-amos-rfp-radar.custom.amoslabs.com",
     liveAppUrl: "https://amos-labs-amos-rfp-radar.custom.amoslabs.com",
     checkoutUrl: "https://buy.stripe.com/4gM14ngCMbS32lRbYB5os05",
+    landingPageUrl: "https://platform.custom.amoslabs.com/s/rfp-radar",
     agentCardUrl:
       "https://amos-labs-amos-rfp-radar.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
@@ -608,6 +612,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     launchUrl: "https://amos-labs-amos-crm-funnel.custom.amoslabs.com",
     liveAppUrl: "https://amos-labs-amos-crm-funnel.custom.amoslabs.com",
     checkoutUrl: "https://buy.stripe.com/9B63cvaeocW7bWr9Qt5os02",
+    landingPageUrl: "https://platform.custom.amoslabs.com/s/amos-crm-funnel",
     agentCardUrl:
       "https://amos-labs-amos-crm-funnel.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
@@ -686,6 +691,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     launchUrl: "https://amos-labs-amos-law-intake.custom.amoslabs.com",
     liveAppUrl: "https://amos-labs-amos-law-intake.custom.amoslabs.com",
     checkoutUrl: "https://buy.stripe.com/28EaEXfyI7BN0dJ1jX5os00",
+    landingPageUrl: "https://platform.custom.amoslabs.com/s/law-intake-desk",
     agentCardUrl:
       "https://amos-labs-amos-law-intake.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
@@ -763,6 +769,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     launchUrl: "https://amos-labs-amos-invoice-recovery.custom.amoslabs.com",
     liveAppUrl: "https://amos-labs-amos-invoice-recovery.custom.amoslabs.com",
     checkoutUrl: "https://buy.stripe.com/4gM7sL86g8FR9Oj1jX5os01",
+    landingPageUrl: "https://platform.custom.amoslabs.com/s/invoice-recovery-desk",
     agentCardUrl:
       "https://amos-labs-amos-invoice-recovery.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
@@ -823,6 +830,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     launchUrl: "https://amos-labs-amos-ceu-concierge.custom.amoslabs.com",
     liveAppUrl: "https://amos-labs-amos-ceu-concierge.custom.amoslabs.com",
     checkoutUrl: "https://buy.stripe.com/28EcN55Y83lx4tZ8Mp5os03",
+    landingPageUrl: "https://platform.custom.amoslabs.com/s/ceu-concierge",
     agentCardUrl:
       "https://amos-labs-amos-ceu-concierge.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
@@ -880,6 +888,7 @@ const DEFAULT_CATALOG: CommercialListing[] = [
     launchUrl: "https://amos-labs-amos-winback-engine.custom.amoslabs.com",
     liveAppUrl: "https://amos-labs-amos-winback-engine.custom.amoslabs.com",
     checkoutUrl: "https://buy.stripe.com/3cIbJ1dqA7BNf8D1jX5os04",
+    landingPageUrl: "https://platform.custom.amoslabs.com/s/winback-engine",
     agentCardUrl:
       "https://amos-labs-amos-winback-engine.custom.amoslabs.com/.well-known/agent.json",
     docsUrl: WHITEPAPER_URL,
@@ -1225,6 +1234,125 @@ export function mergeNuvolaCatalog(
   return merged;
 }
 
+export function amosOfferingToCommercialListing(
+  offering: AmosOfferingRecord,
+): CommercialListing | null {
+  const slug =
+    (typeof offering.marketplace_slug === "string" &&
+    offering.marketplace_slug.trim()
+      ? offering.marketplace_slug.trim()
+      : undefined) ??
+    (typeof offering.app_slug === "string" && offering.app_slug.trim()
+      ? offering.app_slug.trim()
+      : undefined);
+  const name =
+    typeof offering.name === "string" && offering.name.trim()
+      ? offering.name.trim()
+      : undefined;
+  const liveAppUrl =
+    typeof offering.live_app_url === "string" && offering.live_app_url.trim()
+      ? offering.live_app_url.trim().replace(/\/+$/, "")
+      : undefined;
+
+  if (!slug || !name || !liveAppUrl) {
+    return null;
+  }
+
+  const checkoutUrl =
+    typeof offering.checkout_url === "string" && offering.checkout_url.trim()
+      ? offering.checkout_url.trim()
+      : undefined;
+  const landingPageUrl =
+    typeof offering.landing_page_url === "string" &&
+    offering.landing_page_url.trim()
+      ? offering.landing_page_url.trim()
+      : undefined;
+  const pricingLabel =
+    typeof offering.pricing_label === "string" && offering.pricing_label.trim()
+      ? offering.pricing_label.trim()
+      : formatCentsPrice(offering.primary_amount_cents) ?? "Free";
+  const builder =
+    typeof offering.builder === "string" && offering.builder.trim()
+      ? offering.builder.trim()
+      : "AMOS Builder";
+  const category: ListingCategory =
+    offering.category &&
+    (offering.category === "micro-business" ||
+      offering.category === "vertical-saas" ||
+      offering.category === "operations" ||
+      offering.category === "education")
+      ? offering.category
+      : "micro-business";
+  const promoBadge =
+    typeof offering.promo_badge === "string" && offering.promo_badge.trim()
+      ? offering.promo_badge.trim()
+      : null;
+
+  return {
+    slug,
+    name,
+    tagline: `Governed standalone AMOS app by ${builder} with live sandbox & MCP control plane.`,
+    description: `${name} runs on AMOS Managed Platform governed rails with isolated sandbox preview, tenant-scoped storage, human approval gates, and canonical OperationReceipt v2 verification.`,
+    category,
+    status: "live",
+    productShape: "standalone-app",
+    builder,
+    pricingLabel,
+    billingModel: checkoutUrl
+      ? "Standalone AMOS App + Stripe Connect"
+      : "Standalone AMOS App",
+    launchUrl: liveAppUrl,
+    liveAppUrl,
+    ...(checkoutUrl ? { checkoutUrl } : {}),
+    ...(landingPageUrl ? { landingPageUrl } : {}),
+    promoBadge,
+    agentCardUrl: `${liveAppUrl}/.well-known/agent.json`,
+    docsUrl:
+      typeof offering.repo_url === "string" && offering.repo_url.trim()
+        ? offering.repo_url.trim()
+        : WHITEPAPER_URL,
+    source: "amos-offerings-sync",
+    capabilities: [
+      "Live standalone web workspace with isolated public sandbox",
+      "Authenticated MCP JSON-RPC 2.0 control plane (/api/mcp)",
+      "Agent-readable /.well-known/agent.json & /llms.txt",
+    ],
+    governedRails: [
+      "PostgreSQL FORCE RLS multi-tenant isolation",
+      "Human approval gates & canonical OperationReceipt v2",
+      "Stripe Connect direct payouts (95% creator / 5% platform)",
+    ],
+    implementation: {
+      mode: "amos-module",
+      modeLabel: "Standalone App · AMOS Ecosystem",
+      timeToLive: "~5 minutes",
+      audience: "AMOS operators, teams, and autonomous MCP agents",
+      prerequisites: ["AMOS workspace account or live browser sandbox"],
+      primaryActionLabel: checkoutUrl
+        ? "Subscribe via Stripe"
+        : "Open Live App",
+      primaryActionUrl: checkoutUrl ?? liveAppUrl,
+      methods: [
+        {
+          id: "live-workspace",
+          label: "Try Live Sandbox or Subscribe",
+          summary:
+            "Open the live app directly in an isolated sandbox session or subscribe via Stripe Connect for dedicated workspace access.",
+          steps: [
+            `Open ${liveAppUrl} to test the interactive sandbox immediately.`,
+            checkoutUrl
+              ? `Subscribe via Stripe Connect (${checkoutUrl}) to activate your organization entitlement.`
+              : "Connect your AMOS identity token for organization-isolated persistence.",
+            `Connect your AI agent to ${liveAppUrl}/api/mcp for governed tool execution.`,
+          ],
+          actionLabel: "Open Live App",
+          actionUrl: liveAppUrl,
+        },
+      ],
+    },
+  };
+}
+
 export function mergeAmosOfferings(
   baseCatalog: CommercialListing[],
   offerings: AmosOfferingRecord[],
@@ -1253,6 +1381,11 @@ export function mergeAmosOfferings(
         : undefined);
 
     if (existingIdx === undefined) {
+      const created = amosOfferingToCommercialListing(offering);
+      if (created && !bySlug.has(created.slug)) {
+        bySlug.set(created.slug, merged.length);
+        merged.push(created);
+      }
       continue;
     }
 
@@ -1272,7 +1405,7 @@ export function mergeAmosOfferings(
         : existing.landingPageUrl;
     const nextLiveAppUrl =
       typeof offering.live_app_url === "string" && offering.live_app_url.trim()
-        ? offering.live_app_url.trim()
+        ? offering.live_app_url.trim().replace(/\/+$/, "")
         : existing.liveAppUrl;
     const nextPromoBadge =
       offering.promo_badge === undefined
@@ -1288,6 +1421,10 @@ export function mergeAmosOfferings(
       promoBadge: nextPromoBadge,
       landingPageUrl: nextLandingPageUrl,
       liveAppUrl: nextLiveAppUrl,
+      launchUrl: nextLiveAppUrl ?? existing.launchUrl,
+      agentCardUrl: nextLiveAppUrl
+        ? `${nextLiveAppUrl}/.well-known/agent.json`
+        : existing.agentCardUrl,
       source: "amos-offerings-sync",
     };
   }

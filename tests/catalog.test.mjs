@@ -167,6 +167,49 @@ test("mergeAmosOfferings matches by marketplace_slug or app_slug and updates pri
   );
 });
 
+test("all 6 AMOS micro-businesses carry synced Stripe Connect checkout links and mergeAmosOfferings appends newly published offerings", async () => {
+  const { getCommercialCatalog, mergeAmosOfferings } = await import(
+    "../src/lib/catalog.ts"
+  );
+  const base = getCommercialCatalog();
+  const expectedCheckouts = {
+    "law-firm-matter-kit": "https://buy.stripe.com/28EaEXfyI7BN0dJ1jX5os00",
+    "amos-invoice-recovery": "https://buy.stripe.com/4gM7sL86g8FR9Oj1jX5os01",
+    "amos-crm-marketing": "https://buy.stripe.com/9B63cvaeocW7bWr9Qt5os02",
+    "amos-ceu-concierge": "https://buy.stripe.com/28EcN55Y83lx4tZ8Mp5os03",
+    "amos-winback-engine": "https://buy.stripe.com/3cIbJ1dqA7BNf8D1jX5os04",
+    "amos-rfp-radar": "https://buy.stripe.com/4gM14ngCMbS32lRbYB5os05",
+  };
+  for (const [slug, url] of Object.entries(expectedCheckouts)) {
+    const item = base.find((entry) => entry.slug === slug);
+    assert.ok(item, `Missing catalog item ${slug}`);
+    assert.equal(item.checkoutUrl, url);
+    assert.ok(item.landingPageUrl);
+  }
+
+  const merged = mergeAmosOfferings(base, [
+    {
+      app_slug: "amos-field-dispatch",
+      marketplace_slug: "amos-field-dispatch",
+      name: "Field Dispatch Desk",
+      pricing_label: "$89/mo per crew",
+      checkout_url: "https://buy.stripe.com/fieldDispatch123",
+      live_app_url: "https://dispatch.custom.amoslabs.com/",
+      builder: "Third-Party Builder",
+      category: "vertical-saas",
+    },
+  ]);
+  const added = merged.find((entry) => entry.slug === "amos-field-dispatch");
+  assert.ok(added);
+  assert.equal(added.checkoutUrl, "https://buy.stripe.com/fieldDispatch123");
+  assert.equal(added.liveAppUrl, "https://dispatch.custom.amoslabs.com");
+  assert.equal(
+    added.agentCardUrl,
+    "https://dispatch.custom.amoslabs.com/.well-known/agent.json",
+  );
+  assert.equal(added.source, "amos-offerings-sync");
+});
+
 test("getSyncedCommercialCatalog fetches both feeds in parallel with graceful fallback when one fails", async (t) => {
   const { getSyncedCommercialCatalog } = await import("../src/lib/catalog.ts");
 
