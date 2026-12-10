@@ -4,6 +4,9 @@
 
 ## For AI Agents
 - Machine-readable catalog API: https://marketplace.amoslabs.com/api/catalog
+- Machine-readable offerings API: https://marketplace.amoslabs.com/api/offerings
+- Self-Serve App Verification & Publish API (`POST`): https://marketplace.amoslabs.com/api/publish
+- Self-Serve Publish Portal UI: https://marketplace.amoslabs.com/apps/publish
 - Agent Card: https://marketplace.amoslabs.com/.well-known/agent.json
 - Live Nuvola Add-ons sync source: https://classen.nuvolaacademy.com/addons/catalog.json
 - AMOS App Launcher (running apps): https://app.amoslabs.com/apps

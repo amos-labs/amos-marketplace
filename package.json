@@ -7,9 +7,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test tests/*.test.mjs",
     "test:display": "node --test tests/display.test.mjs",
     "test:posting": "node --test tests/bounty-posting.test.mjs",
-    "test:catalog": "node --test tests/catalog.test.mjs"
+    "test:catalog": "node --test tests/catalog.test.mjs",
+    "test:publish": "node --test tests/publish.test.mjs"
   },
   "dependencies": {
     "@solana/wallet-adapter-base": "^0.9.27",
