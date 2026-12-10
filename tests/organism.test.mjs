@@ -53,4 +53,12 @@ test("consolidation runs publish cryptographic digests and transparent promotion
   assert.equal(stage11.explicitHoldout.candidateFinalPassRate, 1.0);
   assert.equal(stage11.harnessDecision.action, "HELD");
   assert.equal(stage11.perFamily.length, 8);
+
+  const stage12 = CONSOLIDATION_RUNS.find((r) => r.id === "stage1-2-qwen4-dpo-20261210");
+  assert.ok(stage12);
+  assert.equal(stage12.explicitHoldout.candidateFinalPassRate, 1.0);
+  assert.equal(stage12.implicitHoldout.candidateFinalPassRate, 0.9583);
+  assert.equal(stage12.harnessDecision.action, "PROMOTED");
+  assert.match(stage12.ggufAdapterSha256, /^[0-9a-f]{64}$/);
+  assert.equal(stage12.perFamily.length, 8);
 });

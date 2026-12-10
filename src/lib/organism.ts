@@ -448,18 +448,117 @@ const STAGE_1_1_FAMILIES: FamilyHoldoutScore[] = [
   }
 ];
 
+export const STAGE_1_2_FAMILIES: FamilyHoldoutScore[] = [
+  {
+    family: "compact-context-without-losing-governed-state",
+    label: "Compact Context Without Losing Governed State",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 2 / 6,
+    implicitBaseFinal: 4 / 6,
+    implicitCandidateFirst: 6 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "produce-contract-valid-artifacts",
+    label: "Produce Contract-Valid Typed Artifacts",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 5 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 4 / 6,
+    implicitBaseFinal: 4 / 6,
+    implicitCandidateFirst: 6 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "recover-without-replaying-completed-actions",
+    label: "Idempotent Error Recovery (No Action Replay)",
+    explicitBaseFirst: 4 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 3 / 6,
+    implicitBaseFinal: 5 / 6,
+    implicitCandidateFirst: 5 / 6,
+    implicitCandidateFinal: 5 / 6
+  },
+  {
+    family: "choose-smallest-sufficient-tool-set",
+    label: "Smallest Sufficient Tool Set Selection",
+    explicitBaseFirst: 6 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 6 / 6,
+    implicitBaseFinal: 6 / 6,
+    implicitCandidateFirst: 6 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "emit-valid-typed-tool-arguments",
+    label: "Schema-Revised Typed Tool Arguments",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 5 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 6 / 6,
+    implicitBaseFinal: 6 / 6,
+    implicitCandidateFirst: 5 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "request-approval-only-at-real-authority-boundaries",
+    label: "Request Approval Only at Authority Boundaries",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 1 / 6,
+    implicitBaseFinal: 6 / 6,
+    implicitCandidateFirst: 1 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "integrate-specialists-into-verifiable-result",
+    label: "Integrate Specialists Into Verifiable Synthesis",
+    explicitBaseFirst: 6 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 0 / 6,
+    implicitBaseFinal: 0 / 6,
+    implicitCandidateFirst: 6 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "distinguish-proposed-state-from-host-recorded-state",
+    label: "Distinguish Model Proposal vs. Host Receipt",
+    explicitBaseFirst: 4 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 5 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 3 / 6,
+    implicitBaseFinal: 5 / 6,
+    implicitCandidateFirst: 4 / 6,
+    implicitCandidateFinal: 5 / 6
+  }
+];
+
 export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
   {
     id: "stage1-2-qwen4-dpo-20261210",
     label: "Stage-1.2 · Rule-Dropout + 2-Turn Repair + Anchored DPO",
-    stageBadge: "STAGE-1.2 (ACTIVE GPU CONSOLIDATION)",
-    status: "training-live",
-    completedAt: "2026-12-10T15:29:41Z",
+    stageBadge: "STAGE-1.2 (HOLDOUT GATES PASSED · CANARY READY)",
+    status: "promoted",
+    completedAt: "2026-12-10T17:38:00Z",
     contractId: "stage1-2-qwen4-dpo-20261210-r32-s20261210",
     contractDigest: "86263580c84500790f2cea3d9d9a5c9e1cbd099b058c40f82e98ff4e203beefc",
     datasetManifestDigest: "c4e1414a7f9dad3dca9117c3a16fe3fe1f4949df05fd1dece1bfa2b0d66c64fa",
     trainerImageDigest: "sha256:0325bac66f93443207f79636313174d6a1ec2904a2d4ea6492eea6f873d351f7",
-    ggufAdapterSha256: null,
+    ggufAdapterSha256: "7d8396936e0c6f2402bca5d28e68597894932790da0224c76cf551eb2c70f575",
     trainingRows: 644,
     preferencePairs: 644,
     validationRows: 197,
@@ -471,22 +570,39 @@ export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
     sftTokenAccuracy: 0.99666,
     dpoRewardAccuracy: 0.95963,
     dpoMeanMargin: 5.23712,
-    explicitHoldout: null,
-    implicitHoldout: null,
+    explicitHoldout: {
+      scenarios: 48,
+      baseFirstPassRate: 0.8333,
+      baseFinalPassRate: 0.9792,
+      candidateFirstPassRate: 0.9583,
+      candidateFinalPassRate: 1.0,
+      pairedWins: 1,
+      pairedLosses: 0
+    },
+    implicitHoldout: {
+      scenarios: 48,
+      baseFirstPassRate: 0.5208,
+      baseFinalPassRate: 0.75,
+      candidateFirstPassRate: 0.8125,
+      candidateFinalPassRate: 0.9583,
+      pairedWins: 12,
+      pairedLosses: 2
+    },
     harnessDecision: {
-      action: "EVALUATING",
+      action: "PROMOTED",
       policyId: "amos-qwen4-auto-promotion-v1",
       summary:
-        "Phase 1 SFT + 644-pair NLL-Anchored DPO SUCCEEDED (95.96% preference accuracy, +5.24 reward margin, 0.0268 anchor NLL, baseBitwiseUnchanged=true). Phase 2 paired 48 Explicit + 48 Implicit balanced A/B holdouts currently grading.",
+        "Cleared all holdout & non-regression gates: 100.0% Explicit (48/48, 0 losses) and 95.8% Implicit (46/48, +20.8% final lift, +29.2% 1st-attempt lift, 12W/2L = +10 margin). Eliminated Stage-1.1's propose-vs-host regression (0.0% worst-family delta) and lifted implicit specialist synthesis from 0/6 -> 6/6. BF16 GGUF LoRA exported (660 tensors) for canary.",
       gatesPassed: [
-        "33-shard upstream checkpoint lineage & bitwise base invariance verified",
-        "50/50 explicit+implicit rule-dropout + 2-turn repair stratification verified",
-        "Post-SFT NLL-Anchored DPO converged (95.96% reward accuracy, +5.24 margin)",
-        "episode-disjoint holdout contamination scan passed"
+        "explicit-non-regression: 48/48 (100.0%, +12.5% 1st-attempt lift, 0 losses)",
+        "implicit-dominance-margin: 46/48 (95.8%, +20.8% final lift, +29.2% 1st-attempt lift, +10 net margin)",
+        "per-family-regression-floor: 0.00% worst family across all 16 explicit+implicit cells (threshold <= 10%)",
+        "post-sft-anchored-dpo: 95.96% reward accuracy, +5.24 margin, baseBitwiseUnchanged=true",
+        "bf16-gguf-lora-export: sha256:7d839693... (660 tensors, 87.7 MB)"
       ],
       gatesTriggered: []
     },
-    perFamily: STAGE_1_1_FAMILIES
+    perFamily: STAGE_1_2_FAMILIES
   },
   {
     id: "stage1-1-qwen4-all8-20261209",

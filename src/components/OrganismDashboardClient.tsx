@@ -634,7 +634,7 @@ export default function OrganismDashboardClient({
                   }`}
                 >
                   {run.id.startsWith("stage1-2")
-                    ? "Stage-1.2 (DPO · Live)"
+                    ? "Stage-1.2 (DPO · 95.8%)"
                     : run.id.startsWith("stage1-1")
                     ? "Stage-1.1 (All-8 SFT)"
                     : "Stage-1.0 (5-Fam Pilot)"}
