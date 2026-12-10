@@ -134,6 +134,141 @@ const BLOCKED_HOST_SUFFIXES = [
 const FETCH_TIMEOUT_MS = 6000;
 const MAX_REDIRECT_HOPS = 2;
 
+export const DEFAULT_PUBLISH_RATE_LIMIT_WINDOW_MS = 60_000;
+export const DEFAULT_PUBLISH_RATE_LIMIT_MAX_REQUESTS = 15;
+export const DEFAULT_PUBLISH_RATE_LIMIT_MAX_BUCKETS = 1_000;
+
+export interface PublishRateLimitOptions {
+  windowMs?: number;
+  maxRequests?: number;
+  maxBuckets?: number;
+  nowMs?: number;
+}
+
+export interface PublishRateLimitDecision {
+  allowed: boolean;
+  clientIp: string;
+  limit: number;
+  remaining: number;
+  resetAtMs: number;
+  retryAfterSeconds: number;
+}
+
+interface RateLimitBucket {
+  timestamps: number[];
+  expiresAtMs: number;
+}
+
+const publishRateLimitBuckets = new Map<string, RateLimitBucket>();
+
+export function resetPublishRateLimiter(): void {
+  publishRateLimitBuckets.clear();
+}
+
+export function getPublishRateLimiterBucketCount(): number {
+  return publishRateLimitBuckets.size;
+}
+
+export function extractClientIp(request: Request): string {
+  const xff = request.headers.get("x-forwarded-for");
+  if (xff && xff.trim().length > 0) {
+    const first = xff.split(",")[0]?.trim();
+    if (first && first.length <= 128) {
+      return first;
+    }
+  }
+  const realIp =
+    request.headers.get("cf-connecting-ip") ??
+    request.headers.get("x-real-ip");
+  if (realIp && realIp.trim().length > 0 && realIp.trim().length <= 128) {
+    return realIp.trim();
+  }
+  return "anonymous";
+}
+
+export function checkPublishRateLimit(
+  clientIp: string,
+  options?: PublishRateLimitOptions,
+): PublishRateLimitDecision {
+  const now = options?.nowMs ?? Date.now();
+  const windowMs = Math.max(
+    1_000,
+    options?.windowMs ?? DEFAULT_PUBLISH_RATE_LIMIT_WINDOW_MS,
+  );
+  const maxRequests = Math.max(
+    1,
+    options?.maxRequests ?? DEFAULT_PUBLISH_RATE_LIMIT_MAX_REQUESTS,
+  );
+  const maxBuckets = Math.max(
+    1,
+    options?.maxBuckets ?? DEFAULT_PUBLISH_RATE_LIMIT_MAX_BUCKETS,
+  );
+
+  // Prune expired buckets first so stale IPs don't occupy capacity.
+  for (const [key, bucket] of publishRateLimitBuckets.entries()) {
+    if (now >= bucket.expiresAtMs) {
+      publishRateLimitBuckets.delete(key);
+    }
+  }
+
+  const key = (clientIp || "anonymous").trim().slice(0, 128) || "anonymous";
+  const existing = publishRateLimitBuckets.get(key);
+  const windowStart = now - windowMs;
+  const recent = existing
+    ? existing.timestamps.filter((ts) => ts > windowStart)
+    : [];
+
+  if (recent.length >= maxRequests) {
+    // Refresh LRU order without recording a new hit.
+    const oldestInWindow = recent[0] ?? now;
+    const resetAtMs = oldestInWindow + windowMs;
+    const retryAfterSeconds = Math.max(
+      1,
+      Math.ceil((resetAtMs - now) / 1000),
+    );
+    publishRateLimitBuckets.delete(key);
+    publishRateLimitBuckets.set(key, {
+      timestamps: recent,
+      expiresAtMs: resetAtMs,
+    });
+    return {
+      allowed: false,
+      clientIp: key,
+      limit: maxRequests,
+      remaining: 0,
+      resetAtMs,
+      retryAfterSeconds,
+    };
+  }
+
+  // Enforce bounded LRU capacity before inserting a brand-new IP key.
+  if (!publishRateLimitBuckets.has(key)) {
+    while (publishRateLimitBuckets.size >= maxBuckets) {
+      const oldestKey = publishRateLimitBuckets.keys().next().value;
+      if (oldestKey === undefined) break;
+      publishRateLimitBuckets.delete(oldestKey);
+    }
+  } else {
+    publishRateLimitBuckets.delete(key);
+  }
+
+  recent.push(now);
+  const resetAtMs = (recent[0] ?? now) + windowMs;
+  publishRateLimitBuckets.set(key, {
+    timestamps: recent,
+    expiresAtMs: now + windowMs,
+  });
+
+  return {
+    allowed: true,
+    clientIp: key,
+    limit: maxRequests,
+    remaining: Math.max(0, maxRequests - recent.length),
+    resetAtMs,
+    retryAfterSeconds: 0,
+  };
+}
+
 function isPrivateOrReservedIpv4(ip: string): boolean {
   const parts = ip.split(".");
   if (parts.length !== 4) return false;
@@ -1015,8 +1150,40 @@ export function handlePublishOptions(): Response {
 
 export async function handlePublishPost(
   request: Request,
-  options?: { fetchFn?: typeof fetch },
+  options?: {
+    fetchFn?: typeof fetch;
+    rateLimit?: PublishRateLimitOptions | false;
+  },
 ): Promise<Response> {
+  let rateHeaders: Record<string, string> = {};
+  if (options?.rateLimit !== false) {
+    const clientIp = extractClientIp(request);
+    const decision = checkPublishRateLimit(clientIp, options?.rateLimit);
+    rateHeaders = {
+      "X-RateLimit-Limit": String(decision.limit),
+      "X-RateLimit-Remaining": String(decision.remaining),
+      "X-RateLimit-Reset": String(Math.ceil(decision.resetAtMs / 1000)),
+    };
+    if (!decision.allowed) {
+      return Response.json(
+        {
+          ok: false,
+          error:
+            "Rate limit exceeded for POST /api/publish. Please wait before retrying.",
+          retry_after_seconds: decision.retryAfterSeconds,
+        },
+        {
+          status: 429,
+          headers: {
+            ...PUBLISH_CORS_HEADERS,
+            ...rateHeaders,
+            "Retry-After": String(decision.retryAfterSeconds),
+          },
+        },
+      );
+    }
+  }
+
   let rawBody: unknown;
   try {
     rawBody = await request.json();
@@ -1029,7 +1196,10 @@ export async function handlePublishPost(
       },
       {
         status: 400,
-        headers: PUBLISH_CORS_HEADERS,
+        headers: {
+          ...PUBLISH_CORS_HEADERS,
+          ...rateHeaders,
+        },
       },
     );
   }
@@ -1044,7 +1214,10 @@ export async function handlePublishPost(
       },
       {
         status: 400,
-        headers: PUBLISH_CORS_HEADERS,
+        headers: {
+          ...PUBLISH_CORS_HEADERS,
+          ...rateHeaders,
+        },
       },
     );
   }
@@ -1052,6 +1225,9 @@ export async function handlePublishPost(
   const result = await verifyAndBuildPublishListing(validation.data, options);
   return Response.json(result, {
     status: 200,
-    headers: PUBLISH_CORS_HEADERS,
+    headers: {
+      ...PUBLISH_CORS_HEADERS,
+      ...rateHeaders,
+    },
   });
 }

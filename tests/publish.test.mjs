@@ -370,3 +370,66 @@ test("public/.well-known/agent.json advertises publish_api for AI agents", () =>
   );
   assert.equal(agentJson.publish_contract.method, "POST");
 });
+
+test("POST /api/publish enforces bounded per-IP rate limiting (429 + Retry-After + LRU bucket bound)", async () => {
+  const {
+    checkPublishRateLimit,
+    getPublishRateLimiterBucketCount,
+    handlePublishPost,
+    resetPublishRateLimiter,
+  } = await import("../src/lib/publish.ts");
+
+  resetPublishRateLimiter();
+
+  // 1. Per-IP sliding window limit -> 429 after maxRequests
+  const makeReq = (ip) =>
+    new Request("https://marketplace.amoslabs.com/api/publish", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Forwarded-For": `${ip}, 10.0.0.5`,
+      },
+      body: JSON.stringify({}), // triggers fast 400 validation while counting rate limit
+    });
+
+  const r1 = await handlePublishPost(makeReq("203.0.113.10"), {
+    rateLimit: { maxRequests: 2, windowMs: 60_000, nowMs: 1_000_000 },
+  });
+  assert.equal(r1.status, 400);
+  assert.equal(r1.headers.get("X-RateLimit-Remaining"), "1");
+
+  const r2 = await handlePublishPost(makeReq("203.0.113.10"), {
+    rateLimit: { maxRequests: 2, windowMs: 60_000, nowMs: 1_000_500 },
+  });
+  assert.equal(r2.status, 400);
+  assert.equal(r2.headers.get("X-RateLimit-Remaining"), "0");
+
+  // 3rd request from same IP within window -> 429 Too Many Requests
+  const r3 = await handlePublishPost(makeReq("203.0.113.10"), {
+    rateLimit: { maxRequests: 2, windowMs: 60_000, nowMs: 1_001_000 },
+  });
+  assert.equal(r3.status, 429);
+  assert.ok(Number(r3.headers.get("Retry-After")) >= 50);
+  const r3Body = await r3.json();
+  assert.equal(r3Body.ok, false);
+  assert.match(r3Body.error, /Rate limit exceeded/);
+
+  // Different IP is unaffected
+  const otherIp = await handlePublishPost(makeReq("198.51.100.42"), {
+    rateLimit: { maxRequests: 2, windowMs: 60_000, nowMs: 1_001_000 },
+  });
+  assert.equal(otherIp.status, 400);
+
+  // 2. Bounded LRU bucket map never exceeds maxBuckets even under 50 unique spoofed IPs
+  resetPublishRateLimiter();
+  for (let i = 0; i < 50; i += 1) {
+    checkPublishRateLimit(`192.0.2.${i}`, {
+      maxRequests: 5,
+      windowMs: 60_000,
+      maxBuckets: 8,
+      nowMs: 2_000_000 + i,
+    });
+  }
+  assert.equal(getPublishRateLimiterBucketCount(), 8);
+  resetPublishRateLimiter();
+});
