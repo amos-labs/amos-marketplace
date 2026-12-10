@@ -102,6 +102,51 @@ export interface PublicRepoRecord {
   stars: number;
 }
 
+export interface MonthlyEconomicPoint {
+  month: string; // YYYY-MM
+  label: string;
+  mrrDollars: number;
+  oneTimeDollars: number;
+  totalMonthlyDollars: number;
+  activeSubscriptions: number;
+  momDeltaPct: number;
+  milestoneNote?: string;
+}
+
+export interface EconomicTrackRecord {
+  id: string;
+  name: string;
+  cohort: "established-engine" | "day1-autonomous-expansion";
+  mrrDollars: number;
+  trailing12Dollars: number;
+  unitSummary: string;
+  verificationSource: string;
+  refundOrOverdueNote: string;
+}
+
+export interface EconomicMetabolismSnapshot {
+  asOfDate: string;
+  currency: "USD";
+  verificationSources: string[];
+  headline: {
+    liveMrrDollars: number;
+    arrRunRateDollars: number;
+    trailing12RevenueDollars: number;
+    cashCollectedMtdDollars: number;
+    cashCollectedPriorMonthDollars: number;
+    activeIndividualSubscriptions: number;
+    activeAgencyOrgs: number;
+    activeAgencySeats: number;
+    enterpriseLicenseContracts: number;
+    overdueReceivablesDollars: number;
+    platformRefundRatePct: number;
+    day1ExpansionAppsLive: number;
+    day1ExpansionMrrDollars: number;
+  };
+  monthlyHistory: MonthlyEconomicPoint[];
+  revenueTracks: EconomicTrackRecord[];
+}
+
 export interface OrganismPulseSnapshot {
   schema: "amos.public-organism-observatory";
   version: 1;
@@ -147,7 +192,8 @@ export interface OrganismPulseSnapshot {
       episodesEndpointResult: string;
     }>;
   };
-  consolidationRuns: ConsolidationRunRecord[];
+    consolidationRuns: ConsolidationRunRecord[];
+  economicMetabolism: EconomicMetabolismSnapshot;
   liveOrgans: {
     totalProbed: number;
     onlineCount: number;
@@ -420,21 +466,22 @@ export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
     holdoutRows: 211,
     recipeSummary:
       "QLoRA r=32 (alpha=64, weightDecay=0.01) on 50/50 explicit+implicit rule-dropout, 50% 2-turn verifier-repair trajectories, 4x upsampled live Platform Mission episodes, followed by Post-SFT NLL-Anchored DPO (beta=0.1, anchor=0.25, lr=2e-5).",
-    sftTrainLoss: null,
-    sftValLoss: null,
-    sftTokenAccuracy: null,
-    dpoRewardAccuracy: null,
-    dpoMeanMargin: null,
+    sftTrainLoss: 0.02516,
+    sftValLoss: 0.03477,
+    sftTokenAccuracy: 0.99666,
+    dpoRewardAccuracy: 0.95963,
+    dpoMeanMargin: 5.23712,
     explicitHoldout: null,
     implicitHoldout: null,
     harnessDecision: {
       action: "EVALUATING",
       policyId: "amos-qwen4-auto-promotion-v1",
       summary:
-        "Preflight, tokenization (644 multi-turn/rule-dropout SFT + 644 DPO pairs), and 33-shard Qwen4-35B-A3B lineage verified on disposable RTX PRO 6000 Blackwell; running SFT -> Anchored-DPO -> 96-scenario balanced A/B holdout.",
+        "Phase 1 SFT + 644-pair NLL-Anchored DPO SUCCEEDED (95.96% preference accuracy, +5.24 reward margin, 0.0268 anchor NLL, baseBitwiseUnchanged=true). Phase 2 paired 48 Explicit + 48 Implicit balanced A/B holdouts currently grading.",
       gatesPassed: [
-        "33-shard upstream checkpoint lineage verified",
-        "50/50 explicit+implicit rule-dropout stratification verified",
+        "33-shard upstream checkpoint lineage & bitwise base invariance verified",
+        "50/50 explicit+implicit rule-dropout + 2-turn repair stratification verified",
+        "Post-SFT NLL-Anchored DPO converged (95.96% reward accuracy, +5.24 margin)",
         "episode-disjoint holdout contamination scan passed"
       ],
       gatesTriggered: []
@@ -550,6 +597,195 @@ export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
     perFamily: STAGE_1_1_FAMILIES
   }
 ];
+
+export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
+  asOfDate: "2026-12-10",
+  currency: "USD",
+  verificationSources: [
+    "QuickBooks Online (reconciled cash & paid invoices)",
+    "Stripe Billing & Stripe Connect (deduplicated recurring + one-time charges)",
+    "AMOS DuckDB Finance Engine & Nuvola Revenue Snapshots (0 customer PII)"
+  ],
+  headline: {
+    liveMrrDollars: 26_113,
+    arrRunRateDollars: 313_351,
+    trailing12RevenueDollars: 401_256,
+    cashCollectedMtdDollars: 16_587,
+    cashCollectedPriorMonthDollars: 17_669,
+    activeIndividualSubscriptions: 2_522,
+    activeAgencyOrgs: 8,
+    activeAgencySeats: 82,
+    enterpriseLicenseContracts: 3,
+    overdueReceivablesDollars: 0,
+    platformRefundRatePct: 0,
+    day1ExpansionAppsLive: 11,
+    day1ExpansionMrrDollars: 0
+  },
+  monthlyHistory: [
+    {
+      month: "2026-01",
+      label: "Jan 26",
+      mrrDollars: 31_350,
+      oneTimeDollars: 4_089,
+      totalMonthlyDollars: 35_439,
+      activeSubscriptions: 3_271,
+      momDeltaPct: -0.8
+    },
+    {
+      month: "2026-02",
+      label: "Feb 26",
+      mrrDollars: 31_309,
+      oneTimeDollars: 4_440,
+      totalMonthlyDollars: 35_749,
+      activeSubscriptions: 3_265,
+      momDeltaPct: -0.1
+    },
+    {
+      month: "2026-03",
+      label: "Mar 26",
+      mrrDollars: 31_122,
+      oneTimeDollars: 1_995,
+      totalMonthlyDollars: 33_117,
+      activeSubscriptions: 3_238,
+      momDeltaPct: -0.6
+    },
+    {
+      month: "2026-04",
+      label: "Apr 26",
+      mrrDollars: 31_026,
+      oneTimeDollars: 3_570,
+      totalMonthlyDollars: 34_596,
+      activeSubscriptions: 3_224,
+      momDeltaPct: -0.3
+    },
+    {
+      month: "2026-05",
+      label: "May 26",
+      mrrDollars: 30_979,
+      oneTimeDollars: 2_180,
+      totalMonthlyDollars: 33_159,
+      activeSubscriptions: 3_217,
+      momDeltaPct: -0.2
+    },
+    {
+      month: "2026-06",
+      label: "Jun 26",
+      mrrDollars: 30_507,
+      oneTimeDollars: 1_884,
+      totalMonthlyDollars: 32_391,
+      activeSubscriptions: 3_152,
+      momDeltaPct: -1.5
+    },
+    {
+      month: "2026-07",
+      label: "Jul 26",
+      mrrDollars: 26_944,
+      oneTimeDollars: 3_715,
+      totalMonthlyDollars: 30_659,
+      activeSubscriptions: 2_688,
+      momDeltaPct: -11.7,
+      milestoneNote: "2-year TCOLE compliance cycle cohort rollover"
+    },
+    {
+      month: "2026-08",
+      label: "Aug 26",
+      mrrDollars: 26_610,
+      oneTimeDollars: 2_545,
+      totalMonthlyDollars: 29_155,
+      activeSubscriptions: 2_620,
+      momDeltaPct: -1.2
+    },
+    {
+      month: "2026-09",
+      label: "Sep 26",
+      mrrDollars: 26_224,
+      oneTimeDollars: 1_470,
+      totalMonthlyDollars: 27_694,
+      activeSubscriptions: 2_560,
+      momDeltaPct: -1.4
+    },
+    {
+      month: "2026-10",
+      label: "Oct 26",
+      mrrDollars: 26_172,
+      oneTimeDollars: 1_810,
+      totalMonthlyDollars: 27_982,
+      activeSubscriptions: 2_544,
+      momDeltaPct: -0.2
+    },
+    {
+      month: "2026-11",
+      label: "Nov 26",
+      mrrDollars: 26_079,
+      oneTimeDollars: 710,
+      totalMonthlyDollars: 26_789,
+      activeSubscriptions: 2_519,
+      momDeltaPct: -0.4
+    },
+    {
+      month: "2026-12",
+      label: "Dec 26",
+      mrrDollars: 26_113,
+      oneTimeDollars: 465,
+      totalMonthlyDollars: 26_578,
+      activeSubscriptions: 2_522,
+      momDeltaPct: 0.1,
+      milestoneNote: "MRR inflection (+0.1% MoM) + Day-1 launch of 11 autonomous micro-businesses & add-ons"
+    }
+  ],
+  revenueTracks: [
+    {
+      id: "vertical-individual-memberships",
+      name: "Regulated Vertical Individual Memberships (Nuvola / Classen)",
+      cohort: "established-engine",
+      mrrDollars: 17_890,
+      trailing12Dollars: 261_942,
+      unitSummary: "2,522 active paid officer subscriptions",
+      verificationSource: "Stripe Billing + Nuvola Ledger",
+      refundOrOverdueNote: "Active 2-yr TCOLE compliance cohort · +0.2% MoM"
+    },
+    {
+      id: "enterprise-academy-licenses",
+      name: "Enterprise Academy Software Licenses (Nuvola Platform)",
+      cohort: "established-engine",
+      mrrDollars: 7_667,
+      trailing12Dollars: 92_972,
+      unitSummary: "3 multi-year regional academy contracts ($92,000/yr)",
+      verificationSource: "QuickBooks Invoices + Contract Ledger",
+      refundOrOverdueNote: "100% paid · $0 overdue receivables"
+    },
+    {
+      id: "agency-seat-subscriptions",
+      name: "Public-Safety Organization & Agency Seat Plans",
+      cohort: "established-engine",
+      mrrDollars: 556,
+      trailing12Dollars: 6_674,
+      unitSummary: "8 public-safety agencies · 82 managed seats",
+      verificationSource: "Stripe + Annual Paid QBO Invoices",
+      refundOrOverdueNote: "100% current · 0 open past-due invoices"
+    },
+    {
+      id: "platform-and-course-direct",
+      name: "AMOS Labs Platform Invoiced/Stripe & Vertical Course Sales",
+      cohort: "established-engine",
+      mrrDollars: 0,
+      trailing12Dollars: 39_668,
+      unitSummary: "$19,998 AMOS Labs platform/invoices + $19,670 net one-time courses",
+      verificationSource: "AMOS DuckDB Finance Engine (QBO + Stripe deduped)",
+      refundOrOverdueNote: "0.0% refund rate ($0 charge.refunded)"
+    },
+    {
+      id: "day1-autonomous-microbusiness-cohort",
+      name: "Day-1 Autonomous Micro-Businesses & Nuvola Add-ons (Expansion Fleet)",
+      cohort: "day1-autonomous-expansion",
+      mrrDollars: 0,
+      trailing12Dollars: 0,
+      unitSummary: "6 AMOS standalone micro-businesses + 5 Nuvola Add-ons + $0/$20/$100/$200 OS plans",
+      verificationSource: "Stripe Connect (/webhooks/stripe/connect) + growth_events",
+      refundOrOverdueNote: "Launched Dec 2026 at $0 Day-1 baseline — tracked publicly forward"
+    }
+  ]
+};
 
 const CURATED_PUBLIC_REPOS: Array<{
   name: string;
@@ -694,7 +930,7 @@ export async function probeEconomicOrgans(
       name: "AMOS Managed Control Plane & App Launcher",
       kind: "control-plane",
       url: "https://app.amoslabs.com/apps",
-      healthUrl: "https://app.amoslabs.com/health",
+      healthUrl: "https://app.amoslabs.com/api/v1/health",
       agentCardUrl: null,
       pricingLabel: "$0 / $20 / $100 / $200 Plans",
       defaultTools: [
@@ -836,14 +1072,22 @@ export async function buildOrganismPulseSnapshot({
   const tokensUsed = VERIFIED_STRATEGY_GENES.reduce((sum, g) => sum + g.tokens, 0);
 
   let consolidationRuns = CONSOLIDATION_RUNS;
+  let economicMetabolism = VERIFIED_ECONOMIC_METABOLISM;
   if (
     remoteOverride?.ok &&
     remoteOverride.json &&
-    typeof remoteOverride.json === "object" &&
-    Array.isArray((remoteOverride.json as { consolidationRuns?: unknown }).consolidationRuns)
+    typeof remoteOverride.json === "object"
   ) {
-    consolidationRuns = (remoteOverride.json as { consolidationRuns: ConsolidationRunRecord[] })
-      .consolidationRuns;
+    const remoteObj = remoteOverride.json as {
+      consolidationRuns?: unknown;
+      economicMetabolism?: unknown;
+    };
+    if (Array.isArray(remoteObj.consolidationRuns)) {
+      consolidationRuns = remoteObj.consolidationRuns as ConsolidationRunRecord[];
+    }
+    if (remoteObj.economicMetabolism && typeof remoteObj.economicMetabolism === "object") {
+      economicMetabolism = remoteObj.economicMetabolism as EconomicMetabolismSnapshot;
+    }
   }
 
   return {
@@ -912,6 +1156,7 @@ export async function buildOrganismPulseSnapshot({
       ]
     },
     consolidationRuns,
+    economicMetabolism,
     liveOrgans: {
       totalProbed: organs.length,
       onlineCount: onlineOrgans.length,

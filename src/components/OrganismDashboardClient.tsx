@@ -7,9 +7,9 @@ import {
   CheckCircle2,
   Cpu,
   Database,
+  DollarSign,
   ExternalLink,
   FileJson,
-  GitBranch,
   Lock,
   Network,
   RefreshCw,
@@ -17,6 +17,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  TrendingUp,
   Zap
 } from "lucide-react";
 import type {
@@ -192,6 +193,12 @@ export default function OrganismDashboardClient({
         {/* 6 Live Top-Level KPI Cards */}
         <div className="mt-7 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-6">
           <KpiTile
+            icon={<DollarSign size={15} className="text-emerald-400" />}
+            label="Ecosystem MRR · TTM"
+            value={`$${(snapshot.economicMetabolism.headline.liveMrrDollars / 1000).toFixed(1)}k/mo`}
+            sub={`$${(snapshot.economicMetabolism.headline.trailing12RevenueDollars / 1000).toFixed(1)}k TTM · QBO + Stripe`}
+          />
+          <KpiTile
             icon={<Activity size={15} className="text-emerald-400" />}
             label="Economic Organs Live"
             value={`${snapshot.liveOrgans.onlineCount}/${snapshot.liveOrgans.totalProbed}`}
@@ -229,14 +236,296 @@ export default function OrganismDashboardClient({
                   )}`
                 : "—"
             }
-            sub="Explicit (48/48) · Implicit (+6.3%)"
+            sub={`11 Apache-2.0 repos · 0 PII`}
           />
-          <KpiTile
-            icon={<GitBranch size={15} className="text-purple-300" />}
-            label="Open-Source Repos"
-            value={`${snapshot.openSourceRepos.length} Public`}
-            sub="Apache-2.0 · 0 Tenant Leaks"
-          />
+        </div>
+      </section>
+
+      {/* 1B. Live Economic & Financial Metabolism + Compounding Ecosystem Flywheel */}
+      <section className="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-[#071915] via-[var(--card)] to-[#101022] p-6 sm:p-8 space-y-7">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-6">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">
+              Anti-Goodhart Reality Anchor · Financial &amp; Commercial Metabolism
+            </p>
+            <h2 className="mt-1 text-2xl font-semibold">
+              Real Revenue &amp; Business Performance Over Time (Day-1 Public Baseline)
+            </h2>
+            <p className="mt-1 text-sm text-[var(--muted)] max-w-3xl">
+              An economic organism is verified by real customers paying and renewing — never
+              synthetic self-play. We are opening this public tracker at the Day-1 launch of our{" "}
+              <span className="text-white font-medium">
+                {snapshot.economicMetabolism.headline.day1ExpansionAppsLive} new autonomous
+                micro-businesses &amp; vertical add-ons
+              </span>
+              , anchored by an active, profitable{" "}
+              <span className="text-emerald-300 font-medium">
+                ${snapshot.economicMetabolism.headline.liveMrrDollars.toLocaleString()}/mo MRR ($
+                {snapshot.economicMetabolism.headline.trailing12RevenueDollars.toLocaleString()}{" "}
+                TTM)
+              </span>{" "}
+              regulated commercial foundation. Zero customer PII exposed.
+            </p>
+          </div>
+          <div className="text-xs font-mono text-emerald-200/90 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-3 py-2 shrink-0">
+            Reconciled as of {snapshot.economicMetabolism.asOfDate} · QuickBooks + Stripe
+          </div>
+        </div>
+
+        {/* 5 Financial Headline Tiles */}
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="rounded-xl border border-emerald-500/25 bg-black/30 p-4">
+            <div className="text-xs text-[var(--muted)]">Live Recurring MRR</div>
+            <div className="mt-1 text-2xl font-bold text-emerald-300 font-mono">
+              ${snapshot.economicMetabolism.headline.liveMrrDollars.toLocaleString()}
+              <span className="text-xs font-normal text-[var(--muted)]">/mo</span>
+            </div>
+            <div className="mt-1 text-[11px] text-emerald-200/80">
+              ${snapshot.economicMetabolism.headline.arrRunRateDollars.toLocaleString()}/yr ARR
+              run-rate (+0.1% MoM)
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-black/30 p-4">
+            <div className="text-xs text-[var(--muted)]">Trailing 12-Month Verified</div>
+            <div className="mt-1 text-2xl font-bold text-white font-mono">
+              ${snapshot.economicMetabolism.headline.trailing12RevenueDollars.toLocaleString()}
+            </div>
+            <div className="mt-1 text-[11px] text-[var(--muted)]">
+              Deduped QBO invoices + Stripe charges
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-black/30 p-4">
+            <div className="text-xs text-[var(--muted)]">Cash Collected (Dec MTD)</div>
+            <div className="mt-1 text-2xl font-bold text-white font-mono">
+              ${snapshot.economicMetabolism.headline.cashCollectedMtdDollars.toLocaleString()}
+            </div>
+            <div className="mt-1 text-[11px] text-[var(--muted)]">
+              Prior month: $
+              {snapshot.economicMetabolism.headline.cashCollectedPriorMonthDollars.toLocaleString()}{" "}
+              · $0 overdue AR
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-black/30 p-4">
+            <div className="text-xs text-[var(--muted)]">Active Paid Customers</div>
+            <div className="mt-1 text-2xl font-bold text-sky-300 font-mono">
+              {snapshot.economicMetabolism.headline.activeIndividualSubscriptions.toLocaleString()}
+            </div>
+            <div className="mt-1 text-[11px] text-[var(--muted)]">
+              + {snapshot.economicMetabolism.headline.activeAgencyOrgs} agencies (
+              {snapshot.economicMetabolism.headline.activeAgencySeats} seats) &amp;{" "}
+              {snapshot.economicMetabolism.headline.enterpriseLicenseContracts} enterprise licenses
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-[var(--accent)]/35 bg-[var(--accent)]/10 p-4">
+            <div className="text-xs text-purple-200">Day-1 Expansion Fleet MRR</div>
+            <div className="mt-1 text-2xl font-bold text-purple-200 font-mono">
+              ${snapshot.economicMetabolism.headline.day1ExpansionMrrDollars.toLocaleString()}
+              <span className="text-xs font-normal text-purple-200/70">/mo</span>
+            </div>
+            <div className="mt-1 text-[11px] text-purple-200/80">
+              {snapshot.economicMetabolism.headline.day1ExpansionAppsLive} new micro-businesses
+              launched Dec 2026
+            </div>
+          </div>
+        </div>
+
+        {/* 12-Month Verified Revenue Trajectory + Compounding Ecosystem Flywheel */}
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-2 rounded-xl border border-white/10 bg-black/35 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                  <TrendingUp size={15} className="text-emerald-400" />
+                  12-Month Verified Ecosystem Revenue Trajectory (2026)
+                </h3>
+                <p className="text-xs text-[var(--muted)]">
+                  Stacked recurring MRR (emerald) + one-time course/platform revenue (sky). Reflects
+                  real 2-year TCOLE compliance cycle rollover stabilizing in Dec 2026 (+0.1% MoM) as
+                  the 11 new autonomous micro-businesses come online.
+                </p>
+              </div>
+            </div>
+
+            {(() => {
+              const maxTotal = Math.max(
+                ...snapshot.economicMetabolism.monthlyHistory.map((m) => m.totalMonthlyDollars),
+                1
+              );
+              return (
+                <div className="grid grid-cols-12 gap-1.5 sm:gap-2 items-end h-44 pt-4">
+                  {snapshot.economicMetabolism.monthlyHistory.map((pt) => {
+                    const mrrHeightPct = Math.round((pt.mrrDollars / maxTotal) * 100);
+                    const oneTimeHeightPct = Math.max(
+                      2,
+                      Math.round((pt.oneTimeDollars / maxTotal) * 100)
+                    );
+                    const isCurrent = pt.month === "2026-12";
+                    return (
+                      <div
+                        key={pt.month}
+                        className="flex flex-col items-center h-full justify-end group"
+                        title={`${pt.label}: $${pt.mrrDollars.toLocaleString()} MRR + $${pt.oneTimeDollars.toLocaleString()} one-time · ${pt.activeSubscriptions.toLocaleString()} active subs (${pt.momDeltaPct >= 0 ? "+" : ""}${pt.momDeltaPct}% MoM)`}
+                      >
+                        <div className="text-[10px] font-mono text-[var(--muted)] group-hover:text-white mb-1">
+                          ${Math.round(pt.totalMonthlyDollars / 1000)}k
+                        </div>
+                        <div className="w-full flex flex-col justify-end rounded-t overflow-hidden bg-white/5 h-28">
+                          <div
+                            style={{ height: `${oneTimeHeightPct}%` }}
+                            className="w-full bg-sky-400/75"
+                          />
+                          <div
+                            style={{ height: `${mrrHeightPct}%` }}
+                            className={`w-full ${
+                              isCurrent
+                                ? "bg-emerald-400 ring-1 ring-emerald-200"
+                                : "bg-emerald-500/75"
+                            }`}
+                          />
+                        </div>
+                        <div
+                          className={`mt-1.5 text-[10px] font-mono ${
+                            isCurrent ? "text-emerald-300 font-semibold" : "text-[var(--muted)]"
+                          }`}
+                        >
+                          {pt.label.split(" ")[0]}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
+
+            <div className="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--muted)]">
+              <div className="flex items-center gap-4">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500/80 inline-block" />
+                  Recurring Subscription &amp; License MRR
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-sm bg-sky-400/80 inline-block" />
+                  One-Time Course &amp; Invoiced Platform Sales
+                </span>
+              </div>
+              <span className="font-mono text-emerald-300">
+                0.0% Refund Rate · $0 Overdue Receivables
+              </span>
+            </div>
+          </div>
+
+          {/* Compounding Network Effect Card: Build On AMOS vs. Cold Fork */}
+          <div className="rounded-xl border border-[var(--accent)]/35 bg-gradient-to-b from-[var(--accent)]/15 to-black/40 p-5 flex flex-col justify-between">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-purple-300">
+                Compounding Network Flywheel
+              </p>
+              <h3 className="mt-1 text-base font-semibold text-white">
+                Why Building <em>On</em> AMOS Beats Forking Cold
+              </h3>
+              <p className="mt-2 text-xs text-gray-300 leading-relaxed">
+                Our core stack is open-source (<code>Apache-2.0</code>) so anyone can verify there
+                is zero wireheading or vendor lock-in. Yet an isolated fork starts cold with{" "}
+                <strong className="text-white">
+                  0 episodes, 0 Strategy Genes, and $0 distribution
+                </strong>
+                .
+              </p>
+              <ul className="mt-3 space-y-2 text-xs text-gray-300">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 size={14} className="text-emerald-400 shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-white">Day-1 Shared Brain:</strong> Deploy an{" "}
+                    <code>amos.yaml</code> app or add-on and immediately inherit{" "}
+                    {snapshot.sleepHarvest.totalVerifiedEpisodes.toLocaleString()}+ verified
+                    episodes &amp; live Strategy Genes.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 size={14} className="text-emerald-400 shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-white">More Builders = Smarter Organism:</strong> Every
+                    consented workflow contributes PII-scrubbed edge cases under{" "}
+                    <code>FORCE RLS</code>, compounding competence for every business on the
+                    network.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 size={14} className="text-emerald-400 shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-white">Instant Commercial Rails:</strong> Auto-listed
+                    across Marketplace + MCP (<code>agent.json</code>) + Stripe Connect alongside
+                    our $401k/yr operating ecosystem.
+                  </span>
+                </li>
+              </ul>
+            </div>
+            <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap gap-2">
+              <a
+                href="https://amoslabs.com/developers"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 transition-opacity"
+              >
+                Build on AMOS &rarr;
+              </a>
+              <Link
+                href="/"
+                className="rounded-lg border border-white/15 bg-black/30 px-3 py-1.5 text-xs font-medium text-gray-200 hover:border-white/35 transition-colors"
+              >
+                Explore Live Apps
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Sanitized Revenue Tracks Table */}
+        <div className="overflow-x-auto rounded-xl border border-white/10 bg-black/30">
+          <table className="w-full text-left text-xs">
+            <thead className="border-b border-white/10 bg-white/[0.03] text-[var(--muted)] uppercase tracking-wider text-[11px]">
+              <tr>
+                <th className="py-3 px-4">Commercial Organ / Revenue Track</th>
+                <th className="py-3 px-4">Cohort</th>
+                <th className="py-3 px-4 text-right">Live MRR</th>
+                <th className="py-3 px-4 text-right">Trailing 12-Mo</th>
+                <th className="py-3 px-4">Active Footprint</th>
+                <th className="py-3 px-4">Anti-Goodhart Quality &amp; Verification</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/10">
+              {snapshot.economicMetabolism.revenueTracks.map((tr) => (
+                <tr key={tr.id} className="hover:bg-white/[0.02]">
+                  <td className="py-3 px-4 font-medium text-white">{tr.name}</td>
+                  <td className="py-3 px-4">
+                    {tr.cohort === "established-engine" ? (
+                      <span className="inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
+                        Established Engine
+                      </span>
+                    ) : (
+                      <span className="inline-flex rounded-full border border-purple-400/35 bg-purple-500/15 px-2 py-0.5 text-[10px] font-medium text-purple-200">
+                        Day-1 Expansion
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-3 px-4 text-right font-mono text-emerald-300">
+                    ${tr.mrrDollars.toLocaleString()}/mo
+                  </td>
+                  <td className="py-3 px-4 text-right font-mono text-white">
+                    ${tr.trailing12Dollars.toLocaleString()}
+                  </td>
+                  <td className="py-3 px-4 text-gray-300">{tr.unitSummary}</td>
+                  <td className="py-3 px-4 text-[var(--muted)]">
+                    <span className="text-gray-300">{tr.refundOrOverdueNote}</span> ·{" "}
+                    <span>{tr.verificationSource}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 

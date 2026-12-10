@@ -2,8 +2,30 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   CONSOLIDATION_RUNS,
+  VERIFIED_ECONOMIC_METABOLISM,
   VERIFIED_STRATEGY_GENES
 } from "../src/lib/organism.ts";
+
+test("verified economic metabolism reconciles MRR and TTM revenue with zero customer PII", () => {
+  assert.equal(VERIFIED_ECONOMIC_METABOLISM.monthlyHistory.length, 12);
+  const trackMrrSum = VERIFIED_ECONOMIC_METABOLISM.revenueTracks.reduce(
+    (sum, t) => sum + t.mrrDollars,
+    0
+  );
+  const trackTtmSum = VERIFIED_ECONOMIC_METABOLISM.revenueTracks.reduce(
+    (sum, t) => sum + t.trailing12Dollars,
+    0
+  );
+  assert.equal(trackMrrSum, VERIFIED_ECONOMIC_METABOLISM.headline.liveMrrDollars);
+  assert.equal(trackTtmSum, VERIFIED_ECONOMIC_METABOLISM.headline.trailing12RevenueDollars);
+  assert.equal(VERIFIED_ECONOMIC_METABOLISM.headline.overdueReceivablesDollars, 0);
+  assert.equal(VERIFIED_ECONOMIC_METABOLISM.headline.platformRefundRatePct, 0);
+  const serialized = JSON.stringify(VERIFIED_ECONOMIC_METABOLISM);
+  // Ensure no individual agency/department customer names appear in public financial telemetry
+  for (const privateEntity of ["Lubbock", "Parmer", "Electra", "Hollywood Park", "Friona", "Cuero", "Bartlett", "Stamford"]) {
+    assert.ok(!serialized.includes(privateEntity), `Leaked customer name ${privateEntity}`);
+  }
+});
 
 test("verified Strategy Genes carry SHA-256 digests and stay within 4096-token budget", () => {
   assert.equal(VERIFIED_STRATEGY_GENES.length, 9);
