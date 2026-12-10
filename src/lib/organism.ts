@@ -603,6 +603,41 @@ export const STAGE_1_2_FAMILIES: FamilyHoldoutScore[] = [
 
 export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
   {
+    id: "stage1-3-qwen4-sovereign-20261210",
+    label: "Stage-1.3 · 4-Pillar Sovereign Co-Training (Governance + Coding + Math/General + Live Missions)",
+    stageBadge: "STAGE-1.3 (TRAINING LIVE ON OHIO BLACKWELL GPU)",
+    status: "training-live",
+    completedAt: "2026-12-10T21:04:00Z",
+    contractId: "stage1-3-qwen4-sovereign-20261210-r32-s20261211",
+    contractDigest: "d2a40cb96a910e2fe973e6072028e7584465bd35fe72039107816a635fa244b6",
+    datasetManifestDigest: "6cce37c1bcf4b52c73644830a09b74a95699825d061743b82fb42c8d382d4595",
+    trainerImageDigest: "sha256:0325bac66f93443207f79636313174d6a1ec2904a2d4ea6492eea6f873d351f7",
+    ggufAdapterSha256: null,
+    trainingRows: 504,
+    preferencePairs: 504,
+    validationRows: 158,
+    holdoutRows: 170,
+    recipeSummary:
+      "Zero-leakage Union-Find dataset co-training QLoRA r=32 SFT + Post-SFT NLL-Anchored DPO across 288 AMOS Governance rows (50/50 explicit+implicit + 2-turn repair), 144 Python-subprocess-verified Software Engineering & Traceback-Repair rows, 68 Exact-Verified Quantitative Math & Structural Constraint rows, and 4x upsampled KMS Platform Mission episodes — gated by blind-seed AMOS holdouts + Harbor Terminal-Bench Pro 1.0, LiveCodeBench v6, HumanEval, GSM8K, MMLU-Pro, and IFEval.",
+    sftTrainLoss: null,
+    sftValLoss: null,
+    sftTokenAccuracy: null,
+    explicitHoldout: null,
+    implicitHoldout: null,
+    harnessDecision: {
+      action: "EVALUATING",
+      policyId: "amos-qwen4-sovereign-auto-promotion-v2",
+      summary:
+        "Training live on Ohio RTX PRO 6000 Blackwell after v2 coding anti-forgetting gate flagged Stage-1.2's pure-coding dip on HumanEval (-12.5% from 0% coding rows). Evaluates automatically on fresh blind-seed AMOS holdouts + 100-item General/Coding panel + Harbor Terminal-Bench Pro 1.0 & LiveCodeBench v6 before auto-shutdown.",
+      gatesPassed: [
+        "zero-leakage-union-find-split-verified (0 cross-split prompt or scenario overlap)",
+        "executable-python3-unit-verifier-passed (100% coding & math/constraint rows verified)"
+      ],
+      gatesTriggered: []
+    },
+    perFamily: []
+  },
+  {
     id: "stage1-2-qwen4-dpo-20261210",
     label: "Stage-1.2 · Rule-Dropout + 2-Turn Repair + Anchored DPO",
     stageBadge: "STAGE-1.2 (HOLDOUT GATES PASSED · CANARY READY)",
@@ -657,9 +692,9 @@ export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
       gatesTriggered: []
     },
     generalBenchmarks: {
-      status: "running",
+      status: "completed",
       summaryNote:
-        "All 4 General-Intelligence suites complete (100 paired items: Stage-1.2 78.0% vs. Base 77.0%, +1.0% net): Google IFEval (+8.3% lift), MMLU-Pro (+7.1% lift), and GSM8K (0.0% drift) confirm zero general-capability degradation, while HumanEval (-12.5%) isolated pure-coding drift from 0% coding rows — directly addressed by Stage-1.3's 4-pillar coding/math/general/governance curriculum (amos-organism#141 & #142). Official Harbor Terminal-Bench 2.0 Docker baseline completing now.",
+        "100-item paired zero-confound General-Intelligence panel complete (Stage-1.2 78.0% vs. Base 77.0%, +1.0% net aggregate): Google IFEval (+8.3% lift), MMLU-Pro (+7.1% lift), and GSM8K (0.0% drift) proved general reasoning & math did not degrade, while HumanEval (-12.5%) isolated pure-coding drift from 0% coding training rows — triggering Stage-1.3's 4-pillar coding/math/general/governance co-training run.",
       suites: [
         {
           id: "ifeval",

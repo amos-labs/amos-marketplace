@@ -791,7 +791,9 @@ export default function OrganismDashboardClient({
                       : "border-[var(--card-border)] bg-black/25 text-[var(--muted)] hover:text-white"
                   }`}
                 >
-                  {run.id.startsWith("stage1-2")
+                  {run.id.startsWith("stage1-3")
+                    ? "Stage-1.3 (4-Pillar · Live)"
+                    : run.id.startsWith("stage1-2")
                     ? "Stage-1.2 (DPO · 95.8%)"
                     : run.id.startsWith("stage1-1")
                     ? "Stage-1.1 (All-8 SFT)"
@@ -1094,14 +1096,10 @@ export default function OrganismDashboardClient({
             ) : (
               <div className="rounded-xl border border-[var(--accent)]/30 bg-black/30 p-5 text-sm text-purple-100/90">
                 <p className="font-medium text-white">
-                  Stage-1.2 Training &amp; 96-Scenario Paired Holdout Currently Running on Ohio GPU
+                  {activeRun.label} — Currently Running on Ohio Blackwell GPU
                 </p>
-                <p className="mt-1 text-xs text-[var(--muted)]">
-                  Target: Cure Stage-1.1&apos;s two implicit-only blind spots (
-                  <code>distinguish-proposed-state</code> and{" "}
-                  <code>integrate-specialists</code>) using 50/50 rule-dropout, 2-turn
-                  verifier-repair trajectories, and post-SFT NLL-Anchored DPO over 644 verified
-                  preference pairs.
+                <p className="mt-1 text-xs text-[var(--muted)] leading-relaxed">
+                  {activeRun.harnessDecision.summary}
                 </p>
               </div>
             )}
