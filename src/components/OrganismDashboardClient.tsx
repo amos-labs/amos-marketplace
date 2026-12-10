@@ -154,7 +154,7 @@ export default function OrganismDashboardClient({
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent)] px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--accent-light)] transition-colors"
             >
-              White Paper v1.2
+              White Paper v1.3
               <ExternalLink size={13} />
             </a>
           </div>
@@ -931,11 +931,12 @@ export default function OrganismDashboardClient({
               Frontier Bounties &amp; Externalized Economic CoT
             </h2>
             <p className="mt-2 text-xs text-gray-300 leading-relaxed">
-              When AMOS encounters a frontier capability gap, <code>valueOfComputation</code>{" "}
-              can price the bottleneck into an escrow-backed bounty on{" "}
-              <span className="text-amber-200 font-medium">amos-protocol (Solana Alpha)</span>.
-              Humans and external agents compete to solve it; verified receipts settle on-chain
-              and feed new training episodes into the next sleep cycle.
+              Plumbline graduated from{" "}
+              <span className="text-amber-200 font-medium">amos-protocol</span> into commercial
+              production under <em>&ldquo;volume first, then rails.&rdquo;</em> On the long-game
+              Solana track, <code>protocol-math</code> enforces diminishing-share daily emission &amp;
+              level caps (preventing mega-swarm capture) while <code>amos-oracle</code> reviews
+              receipts for mission alignment, validation coverage, and RSI risk.
             </p>
 
             <div className="mt-4 rounded-xl border border-amber-500/25 bg-black/35 p-4 space-y-2 text-xs">
