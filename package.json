@@ -11,7 +11,8 @@
     "test:display": "node --test tests/display.test.mjs",
     "test:posting": "node --test tests/bounty-posting.test.mjs",
     "test:catalog": "node --test tests/catalog.test.mjs",
-    "test:publish": "node --test tests/publish.test.mjs"
+    "test:publish": "node --test tests/publish.test.mjs",
+    "test:organism": "node --test tests/organism.test.mjs"
   },
   "dependencies": {
     "@solana/wallet-adapter-base": "^0.9.27",

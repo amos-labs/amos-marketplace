@@ -8,6 +8,7 @@ import ConnectWalletButton from "./ConnectWalletButton";
 
 const navLinks = [
   { href: "/", label: "Home" },
+  { href: "/organism", label: "Organism Live", liveDot: true },
   { href: "/apps", label: "Apps & Micro-Biz" },
   { href: "/apps/publish", label: "Publish" },
   { href: "/bounties", label: "Bounties" },
@@ -36,12 +37,15 @@ export default function Header() {
             <Link
               key={link.href}
               href={link.href}
-              className={`px-3 py-2 text-sm transition-colors rounded-md hover:bg-white/5 ${
+              className={`px-3 py-2 text-sm transition-colors rounded-md hover:bg-white/5 inline-flex items-center gap-1.5 ${
                 pathname === link.href
                   ? "text-[var(--foreground)] font-medium"
                   : "text-[var(--muted)] hover:text-[var(--foreground)]"
               }`}
             >
+              {link.liveDot && (
+                <span className="h-2 w-2 rounded-full bg-emerald-400 inline-block" />
+              )}
               {link.label}
             </Link>
           ))}

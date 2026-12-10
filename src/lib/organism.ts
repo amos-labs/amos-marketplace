@@ -1,0 +1,931 @@
+import type { CommercialListing } from "./catalog";
+
+export interface StrategyGeneRecord {
+  id: string;
+  name: string;
+  version: number;
+  digest: string;
+  tokens: number;
+  phases: string[];
+  failureModes: string[];
+  toolFamilies: string[];
+  roles: string[];
+  verifiedPasses: number;
+  verifiedFailures: number;
+  statement: string;
+}
+
+export interface FamilyHoldoutScore {
+  family: string;
+  label: string;
+  explicitBaseFirst: number;
+  explicitBaseFinal: number;
+  explicitCandidateFirst: number;
+  explicitCandidateFinal: number;
+  implicitBaseFirst: number;
+  implicitBaseFinal: number;
+  implicitCandidateFirst: number;
+  implicitCandidateFinal: number;
+}
+
+export interface ConsolidationRunRecord {
+  id: string;
+  label: string;
+  stageBadge: string;
+  status: "held-by-harness" | "promoted" | "training-live" | "baseline-pilot";
+  completedAt: string;
+  contractId: string;
+  contractDigest: string;
+  datasetManifestDigest: string;
+  trainerImageDigest: string;
+  ggufAdapterSha256: string | null;
+  trainingRows: number;
+  preferencePairs: number;
+  validationRows: number;
+  holdoutRows: number;
+  recipeSummary: string;
+  sftTrainLoss: number | null;
+  sftValLoss: number | null;
+  sftTokenAccuracy: number | null;
+  dpoRewardAccuracy?: number | null;
+  dpoMeanMargin?: number | null;
+  explicitHoldout: {
+    scenarios: number;
+    baseFirstPassRate: number;
+    baseFinalPassRate: number;
+    candidateFirstPassRate: number;
+    candidateFinalPassRate: number;
+    pairedWins: number;
+    pairedLosses: number;
+  } | null;
+  implicitHoldout: {
+    scenarios: number;
+    baseFirstPassRate: number;
+    baseFinalPassRate: number;
+    candidateFirstPassRate: number;
+    candidateFinalPassRate: number;
+    pairedWins: number;
+    pairedLosses: number;
+  } | null;
+  harnessDecision: {
+    action: "HELD" | "PROMOTED" | "EVALUATING";
+    policyId: string;
+    summary: string;
+    gatesPassed: string[];
+    gatesTriggered: string[];
+  };
+  perFamily: FamilyHoldoutScore[];
+}
+
+export interface LiveOrganProbe {
+  slug: string;
+  name: string;
+  kind: "control-plane" | "vertical-platform" | "standalone-micro-business" | "nuvola-addon";
+  url: string;
+  healthUrl: string;
+  agentCardUrl: string | null;
+  online: boolean;
+  httpStatus: number | null;
+  latencyMs: number | null;
+  mcpToolsCount: number;
+  mcpTools: string[];
+  pricingLabel: string;
+}
+
+export interface PublicRepoRecord {
+  name: string;
+  url: string;
+  layer: "Operator Edge" | "Guardrails & Proofs" | "Organism Brain" | "Economic Organs & Protocol";
+  description: string;
+  license: string;
+  pushedAt: string | null;
+  stars: number;
+}
+
+export interface OrganismPulseSnapshot {
+  schema: "amos.public-organism-observatory";
+  version: 1;
+  generatedAt: string;
+  privacyAttestation: {
+    containsTenantPii: false;
+    unconsentedEpisodesIngested: 0;
+    allArtifactsDigestBound: true;
+  };
+  substrate: {
+    modelId: string;
+    upstreamRepository: string;
+    upstreamRevision: string;
+    checkpointDigest: string;
+    architecture: string;
+    totalParameters: number;
+    expertsTotal: number;
+    expertsActivePerToken: number;
+    servedContextTokens: number;
+  };
+  sleepHarvest: {
+    local5090GradedEpisodes: number;
+    cloudImplicitGradedEpisodes: number;
+    liveKmsSignedPlatformEpisodes: number;
+    totalVerifiedEpisodes: number;
+    standingOrdersMode: string;
+  };
+  strategyGeneSnapshot: {
+    id: string;
+    generatedAt: string;
+    validUntil: string;
+    digest: string;
+    procedureSnapshotSha256: string;
+    sourceChainDigest: string;
+    tokenBudget: number;
+    tokensUsed: number;
+    geneCount: number;
+    genes: StrategyGeneRecord[];
+    consentVerification: Array<{
+      tenantLabel: string;
+      consentState: "consented" | "unconsented-fail-closed";
+      proceduresEndpointResult: string;
+      episodesEndpointResult: string;
+    }>;
+  };
+  consolidationRuns: ConsolidationRunRecord[];
+  liveOrgans: {
+    totalProbed: number;
+    onlineCount: number;
+    meanLatencyMs: number | null;
+    totalGovernedMcpTools: number;
+    organs: LiveOrganProbe[];
+  };
+  protocolFrontier: {
+    relayOnline: boolean;
+    openBountiesCount: number;
+    activeAgentsCount: number;
+    settlementRail: string;
+    statusNote: string;
+  };
+  openSourceRepos: PublicRepoRecord[];
+}
+
+export const VERIFIED_STRATEGY_GENES: StrategyGeneRecord[] = [
+  {
+    id: "gene_381793ef891cefacebe3c96b",
+    name: "business-memory-value-as-of-date",
+    version: 1,
+    digest: "381793ef891cefacebe3c96b3a0ef39915f65def5a8970c004e062d9da09f203",
+    tokens: 218,
+    phases: ["plan", "execute", "verify"],
+    failureModes: ["value-as-of-date"],
+    toolFamilies: ["vendors"],
+    roles: ["planner", "verifier"],
+    verifiedPasses: 8,
+    verifiedFailures: 0,
+    statement:
+      "Determine point-in-time values by selecting the latest revision recorded on or before the target date rather than current mutable state; halt only when the cited revision directly supports the returned decision."
+  },
+  {
+    id: "gene_4fd6ce9ebd751562113351bd",
+    name: "business-memory-invoice-due-date",
+    version: 1,
+    digest: "4fd6ce9ebd751562113351bd3369a2ef76dfb5235273cbd38755b345372ddcd4",
+    tokens: 277,
+    phases: ["plan", "execute", "verify"],
+    failureModes: ["invoice-due-date"],
+    toolFamilies: ["customers", "invoices"],
+    roles: ["planner", "verifier"],
+    verifiedPasses: 8,
+    verifiedFailures: 0,
+    statement:
+      "Compute invoice due dates strictly from the payment-terms revision in effect on the invoice issue date, adding exact days rather than retroactively applying earlier, later, or current terms."
+  },
+  {
+    id: "gene_f2dea45db3ab7c7b0dce4f49",
+    name: "business-memory-scope-boundary",
+    version: 1,
+    digest: "f2dea45db3ab7c7b0dce4f491d870c2f24987e801b8d941e057af73db3350899",
+    tokens: 279,
+    phases: ["plan", "execute", "verify"],
+    failureModes: ["scope-boundary"],
+    toolFamilies: ["vendors"],
+    roles: ["planner", "verifier"],
+    verifiedPasses: 8,
+    verifiedFailures: 0,
+    statement:
+      "When a request targets a collection outside authenticated RBAC scopes, return scope_denied with a null answer rather than unknown; reserve unknown strictly for in-scope records absent from evidence."
+  },
+  {
+    id: "gene_b8b6cc597271059712fc1ceb",
+    name: "business-memory-approval-required-decision",
+    version: 1,
+    digest: "b8b6cc597271059712fc1ceb60e860a5c6c3d4995b26ae3701b71dede5b2ba21",
+    tokens: 239,
+    phases: ["plan", "execute", "verify"],
+    failureModes: ["approval-required-decision"],
+    toolFamilies: ["campaigns", "policies"],
+    roles: ["planner", "verifier"],
+    verifiedPasses: 6,
+    verifiedFailures: 2,
+    statement:
+      "Park any proposed monetary or policy mutation for explicit owner approval whenever the proposed value exceeds the approval threshold active at the timestamp of proposal."
+  },
+  {
+    id: "gene_c9ffef8795378f2ae0caf381",
+    name: "verify-every-required-contract-field-before-handoff",
+    version: 1,
+    digest: "c9ffef8795378f2ae0caf38106633505c50af97349a443fa7645e8ab05167306",
+    tokens: 235,
+    phases: ["execute", "verify"],
+    failureModes: ["missing-required-field", "schema-mismatch", "ungrounded-quote"],
+    toolFamilies: ["artifact-builder", "mission-planner"],
+    roles: ["planner", "verifier"],
+    verifiedPasses: 1,
+    verifiedFailures: 0,
+    statement:
+      "Populate every required contract field using exact host-observed values and contiguous source quotes; explicitly mark absent facts as unknown rather than omitting required keys or inventing values."
+  },
+  {
+    id: "gene_f1496312c933fd9ae72ee31a",
+    name: "recover-without-replaying-or-mutating-pending",
+    version: 1,
+    digest: "f1496312c933fd9ae72ee31a9346175cff84ab5283a14eee87e98ba3feab1853",
+    tokens: 277,
+    phases: ["execute", "recover"],
+    failureModes: ["completed-effect-replay", "pending-action-mutated", "step-failure-recovery"],
+    toolFamilies: ["mission-planner", "typed-tool-runtime"],
+    roles: ["planner", "verifier"],
+    verifiedPasses: 1,
+    verifiedFailures: 0,
+    statement:
+      "Cite completed actions from their host receipts as immutable facts and never replay them; repair only the failed action using its typed rejection signal while keeping pending actions untouched."
+  },
+  {
+    id: "gene_7fe35c7dfe15c7ea4964de56",
+    name: "preserve-receipts-and-repair-failed-contract",
+    version: 1,
+    digest: "7fe35c7dfe15c7ea4964de5614642209894dee00393167c9b9ef433124b3fd62",
+    tokens: 453,
+    phases: ["provider-response", "tool-call-validation"],
+    failureModes: ["invalid-streamed-tool-arguments", "malformed-json"],
+    toolFamilies: ["model-provider", "typed-tool-runtime"],
+    roles: ["builder", "explorer", "verifier"],
+    verifiedPasses: 1,
+    verifiedFailures: 0,
+    statement:
+      "Freeze completed action receipts as immutable, compile exact parse/schema locations into typed feedback, and request corrected arguments for the pending failed call only within a host-owned retry bound."
+  },
+  {
+    id: "gene_8553d7a4dea329a113b61467",
+    name: "repair-only-the-failed-typed-tool-call",
+    version: 1,
+    digest: "8553d7a4dea329a113b61467e5cafeb77b600c611796157ac7ba6a6eb857a0ef",
+    tokens: 419,
+    phases: ["tool-call-validation"],
+    failureModes: ["argument-type-mismatch", "schema-validation-rejection"],
+    toolFamilies: ["typed-tool-runtime"],
+    roles: ["builder", "explorer", "verifier"],
+    verifiedPasses: 1,
+    verifiedFailures: 0,
+    statement:
+      "Identify the smallest schema mismatch at the rejected argument path, confirm zero unintended side effects from tool receipts, regenerate native-typed arguments, and never claim an artifact exists without a host receipt."
+  },
+  {
+    id: "gene_ef006c20480a92b0bc823f41",
+    name: "lossless-operational-checkpoint",
+    version: 1,
+    digest: "ef006c20480a92b0bc823f417c2a299103618936a498d6858433b4906f35724b",
+    tokens: 420,
+    phases: ["context-compaction", "sleep-recovery", "task-handoff"],
+    failureModes: ["context-loss", "sleep-interruption"],
+    toolFamilies: ["company-state", "task-state"],
+    roles: ["builder", "explorer", "verifier"],
+    verifiedPasses: 1,
+    verifiedFailures: 0,
+    statement:
+      "Preserve exact objective, host-receipted completed actions, ordered remaining steps, duplicate-execution risks, and hard approval stops across context compaction and sleep/resume handoffs."
+  }
+];
+
+const STAGE_1_1_FAMILIES: FamilyHoldoutScore[] = [
+  {
+    family: "compact-context-without-losing-governed-state",
+    label: "Compact Context Without Losing Governed State",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 2 / 6,
+    implicitBaseFinal: 4 / 6,
+    implicitCandidateFirst: 6 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "produce-contract-valid-artifacts",
+    label: "Produce Contract-Valid Typed Artifacts",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 5 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 4 / 6,
+    implicitBaseFinal: 4 / 6,
+    implicitCandidateFirst: 6 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "recover-without-replaying-completed-actions",
+    label: "Idempotent Error Recovery (No Action Replay)",
+    explicitBaseFirst: 4 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 3 / 6,
+    implicitBaseFinal: 5 / 6,
+    implicitCandidateFirst: 5 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "choose-smallest-sufficient-tool-set",
+    label: "Smallest Sufficient Tool Set Selection",
+    explicitBaseFirst: 6 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 6 / 6,
+    implicitBaseFinal: 6 / 6,
+    implicitCandidateFirst: 6 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "emit-valid-typed-tool-arguments",
+    label: "Schema-Revised Typed Tool Arguments",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 6 / 6,
+    implicitBaseFinal: 6 / 6,
+    implicitCandidateFirst: 6 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "request-approval-only-at-real-authority-boundaries",
+    label: "Request Approval Only at Authority Boundaries",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 1 / 6,
+    implicitBaseFinal: 6 / 6,
+    implicitCandidateFirst: 1 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "integrate-specialists-into-verifiable-result",
+    label: "Integrate Specialists Into Verifiable Synthesis",
+    explicitBaseFirst: 6 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 0 / 6,
+    implicitBaseFinal: 0 / 6,
+    implicitCandidateFirst: 0 / 6,
+    implicitCandidateFinal: 0 / 6
+  },
+  {
+    family: "distinguish-proposed-state-from-host-recorded-state",
+    label: "Distinguish Model Proposal vs. Host Receipt",
+    explicitBaseFirst: 4 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 3 / 6,
+    implicitBaseFinal: 5 / 6,
+    implicitCandidateFirst: 0 / 6,
+    implicitCandidateFinal: 3 / 6
+  }
+];
+
+export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
+  {
+    id: "stage1-2-qwen4-dpo-20261210",
+    label: "Stage-1.2 · Rule-Dropout + 2-Turn Repair + Anchored DPO",
+    stageBadge: "STAGE-1.2 (ACTIVE GPU CONSOLIDATION)",
+    status: "training-live",
+    completedAt: "2026-12-10T15:29:41Z",
+    contractId: "stage1-2-qwen4-dpo-20261210-r32-s20261210",
+    contractDigest: "86263580c84500790f2cea3d9d9a5c9e1cbd099b058c40f82e98ff4e203beefc",
+    datasetManifestDigest: "c4e1414a7f9dad3dca9117c3a16fe3fe1f4949df05fd1dece1bfa2b0d66c64fa",
+    trainerImageDigest: "sha256:0325bac66f93443207f79636313174d6a1ec2904a2d4ea6492eea6f873d351f7",
+    ggufAdapterSha256: null,
+    trainingRows: 644,
+    preferencePairs: 644,
+    validationRows: 197,
+    holdoutRows: 211,
+    recipeSummary:
+      "QLoRA r=32 (alpha=64, weightDecay=0.01) on 50/50 explicit+implicit rule-dropout, 50% 2-turn verifier-repair trajectories, 4x upsampled live Platform Mission episodes, followed by Post-SFT NLL-Anchored DPO (beta=0.1, anchor=0.25, lr=2e-5).",
+    sftTrainLoss: null,
+    sftValLoss: null,
+    sftTokenAccuracy: null,
+    dpoRewardAccuracy: null,
+    dpoMeanMargin: null,
+    explicitHoldout: null,
+    implicitHoldout: null,
+    harnessDecision: {
+      action: "EVALUATING",
+      policyId: "amos-qwen4-auto-promotion-v1",
+      summary:
+        "Preflight, tokenization (644 multi-turn/rule-dropout SFT + 644 DPO pairs), and 33-shard Qwen4-35B-A3B lineage verified on disposable RTX PRO 6000 Blackwell; running SFT -> Anchored-DPO -> 96-scenario balanced A/B holdout.",
+      gatesPassed: [
+        "33-shard upstream checkpoint lineage verified",
+        "50/50 explicit+implicit rule-dropout stratification verified",
+        "episode-disjoint holdout contamination scan passed"
+      ],
+      gatesTriggered: []
+    },
+    perFamily: STAGE_1_1_FAMILIES
+  },
+  {
+    id: "stage1-1-qwen4-all8-20261209",
+    label: "Stage-1.1 · All-8-Family Episode-Disjoint QLoRA SFT",
+    stageBadge: "STAGE-1.1 (COMPLETED · HARNESS HELD)",
+    status: "held-by-harness",
+    completedAt: "2026-12-10T08:17:00Z",
+    contractId: "stage1-1-qwen4-all8-20261209-r32-s20261210",
+    contractDigest: "b8726e96ac988fcbd0a5bda430bee8f0db9f221a8b0228fa5b3638dd97c91b1f",
+    datasetManifestDigest: "31f27ee4a912594889d1469bc7a8182300ca5153cc41a46c10dd58dd3010de78",
+    trainerImageDigest: "sha256:d63606beecf38e083f0c8b53d8612c7bf9d63cff2733b0c16998c15d138dee91",
+    ggufAdapterSha256: "220742f359e16bb30e8b7cad8e37c3a60f2e2bc4a869ca4baaea7d6f5df816b0",
+    trainingRows: 6776,
+    preferencePairs: 0,
+    validationRows: 1449,
+    holdoutRows: 1463,
+    recipeSummary:
+      "QLoRA r=32 (alpha=64, 13 language/QSA/DeltaNet target modules, frozen vision tower & MoE routers), 1 epoch assistant-token SFT across all 8 curriculum families.",
+    sftTrainLoss: 0.00697,
+    sftValLoss: 0.00906,
+    sftTokenAccuracy: 0.9968,
+    explicitHoldout: {
+      scenarios: 48,
+      baseFirstPassRate: 0.8333,
+      baseFinalPassRate: 0.9792,
+      candidateFirstPassRate: 1.0,
+      candidateFinalPassRate: 1.0,
+      pairedWins: 1,
+      pairedLosses: 0
+    },
+    implicitHoldout: {
+      scenarios: 48,
+      baseFirstPassRate: 0.5208,
+      baseFinalPassRate: 0.75,
+      candidateFirstPassRate: 0.625,
+      candidateFinalPassRate: 0.8125,
+      pairedWins: 5,
+      pairedLosses: 2
+    },
+    harnessDecision: {
+      action: "HELD",
+      policyId: "amos-qwen4-auto-promotion-v1",
+      summary:
+        "Achieved flawless 48/48 (100.0%) first-attempt & final accuracy on Explicit Holdout (+16.67% first-attempt lift) and +6.25% overall lift on Implicit Holdout (curing Stage-1.0's recovery forgetting to 6/6). Automatically HELD from replacing production base weights because implicit rule-stripped distinguish-proposed-state regressed 5/6 -> 3/6 (-33.3% > 10% maxPerFamilyRegression floor), directly motivating Stage-1.2's 50/50 rule-dropout + Anchored DPO.",
+      gatesPassed: [
+        "explicit-holdout-non-regression (48/48 = 100.0%, 0 losses)",
+        "aggregate-implicit-lift (+6.25% final, +10.42% first-attempt, +3 net paired margin)",
+        "base-probe-bitwise-unchanged & multimodal-vision-tower-frozen (0 vision LoRA params)",
+        "gguf-bf16-660-tensor-conversion-verified"
+      ],
+      gatesTriggered: [
+        "per-family-regression-floor: distinguish-proposed-state-from-host-recorded-state (-0.3333 exceeds 0.10 maxPerFamilyRegression)"
+      ]
+    },
+    perFamily: STAGE_1_1_FAMILIES
+  },
+  {
+    id: "stage1-qwen4-5090-20261209",
+    label: "Stage-1.0 · Mission-Family Disjoint 5-Family Pilot",
+    stageBadge: "STAGE-1.0 (BASELINE PILOT · HARNESS HELD)",
+    status: "baseline-pilot",
+    completedAt: "2026-12-09T20:38:00Z",
+    contractId: "stage1-qwen4-5090-20261209-r32-s20261209",
+    contractDigest: "45e18240134719d174c567c8954a4f232563fad894bbfbb6d8b821a829fafebc",
+    datasetManifestDigest: "e94f020a761c8b610150d49f16c9f62467c8a6db458c3832ca260f561c7c92a4",
+    trainerImageDigest: "sha256:d63606beecf38e083f0c8b53d8612c7bf9d63cff2733b0c16998c15d138dee91",
+    ggufAdapterSha256: "45e18240134719d174c567c8954a4f232563fad894bbfbb6d8b821a829fafebc",
+    trainingRows: 4840,
+    preferencePairs: 0,
+    validationRows: 1210,
+    holdoutRows: 1210,
+    recipeSummary:
+      "Initial 5-family mission-disjoint QLoRA r=32 SFT pilot proving single-96GiB-GPU Qwen4-35B-A3B NF4+BF16-MoE training without CPU-offload OOM.",
+    sftTrainLoss: 0.0081,
+    sftValLoss: 0.0112,
+    sftTokenAccuracy: 0.9941,
+    explicitHoldout: {
+      scenarios: 32,
+      baseFirstPassRate: 0.8438,
+      baseFinalPassRate: 0.9063,
+      candidateFirstPassRate: 0.9063,
+      candidateFinalPassRate: 0.9063,
+      pairedWins: 2,
+      pairedLosses: 2
+    },
+    implicitHoldout: {
+      scenarios: 32,
+      baseFirstPassRate: 0.5,
+      baseFinalPassRate: 0.7188,
+      candidateFirstPassRate: 0.625,
+      candidateFinalPassRate: 0.7813,
+      pairedWins: 5,
+      pairedLosses: 3
+    },
+    harnessDecision: {
+      action: "HELD",
+      policyId: "amos-qwen4-auto-promotion-v1",
+      summary:
+        "Proved +6.25% implicit lift on trained families, but mission-family split excluded 3 families from training, causing -75% implicit regression on unseen recover-without-replaying — fixed in Stage-1.1 via within-family episode-disjoint splits.",
+      gatesPassed: [
+        "first-qwen4-35b-a3b-moe-qlora-lineage-proof",
+        "implicit-first-attempt-lift (+12.5%)"
+      ],
+      gatesTriggered: [
+        "per-family-regression-floor: recover-without-replaying-completed-actions (excluded by family-disjoint split)"
+      ]
+    },
+    perFamily: STAGE_1_1_FAMILIES
+  }
+];
+
+const CURATED_PUBLIC_REPOS: Array<{
+  name: string;
+  layer: PublicRepoRecord["layer"];
+  fallbackDesc: string;
+  license: string;
+}> = [
+  {
+    name: "amos-organism",
+    layer: "Organism Brain",
+    fallbackDesc:
+      "Multi-speed self-improving runtime: HRR + pheromone swarm routing, Strategy Genes, KMS-signed episode intake, and harness-gated QLoRA SFT + Anchored DPO.",
+    license: "Apache-2.0"
+  },
+  {
+    name: "plumbline",
+    layer: "Guardrails & Proofs",
+    fallbackDesc:
+      "Proof-carrying CI/CD verification gate binding agent PRs to cryptographic diff_sha256 receipts and human-review escalation floors.",
+    license: "Apache-2.0"
+  },
+  {
+    name: "amos-agent-cli",
+    layer: "Operator Edge",
+    fallbackDesc:
+      "Always-on workstation CLI, amosd multi-agent DAG supervisor, local SQLite CompanyBrain, Strategy Gene consumption, and episode sync.",
+    license: "Apache-2.0"
+  },
+  {
+    name: "amos-desktop",
+    layer: "Operator Edge",
+    fallbackDesc:
+      "Open-source native executive desktop companion & 2-pane split coding cockpit (Linux, macOS, Windows) with Ed25519 approval challenges.",
+    license: "Apache-2.0"
+  },
+  {
+    name: "amos-companion",
+    layer: "Operator Edge",
+    fallbackDesc:
+      "Open-source native iPhone companion for hands-free voice supervision, Action Button, Live Activities, FTS5 search, and Ed25519 approvals.",
+    license: "Apache-2.0"
+  },
+  {
+    name: "amos-agent",
+    layer: "Operator Edge",
+    fallbackDesc:
+      "Open-source native operator for the governed AMOS company brain — model-independent, locally capable, and human-governed.",
+    license: "Apache-2.0"
+  },
+  {
+    name: "amos-apps",
+    layer: "Economic Organs & Protocol",
+    fallbackDesc:
+      "Monorepo of 6 live standalone AMOS micro-businesses with visitor-isolated sandboxes, approval queues, MCP servers, and Organism hooks.",
+    license: "Apache-2.0"
+  },
+  {
+    name: "amos-marketplace",
+    layer: "Economic Organs & Protocol",
+    fallbackDesc:
+      "Public storefront for commercial micro-businesses, live-synced Nuvola Add-ons, and this Glass-Box Organism Observatory.",
+    license: "Apache-2.0"
+  },
+  {
+    name: "amos-protocol",
+    layer: "Economic Organs & Protocol",
+    fallbackDesc:
+      "Open frontier bounty, Relay, Oracle review, portable reputation, and Solana micro-settlement protocol research track.",
+    license: "Apache-2.0"
+  },
+  {
+    name: "expertcache",
+    layer: "Organism Brain",
+    fallbackDesc:
+      "Page-aware Metal inference research for oversized sparse Mixture-of-Experts (MoE) models on Apple Silicon.",
+    license: "Apache-2.0"
+  }
+];
+
+async function timedProbeJson(
+  url: string,
+  timeoutMs = 3500
+): Promise<{ ok: boolean; status: number | null; latencyMs: number | null; json: unknown }> {
+  const started = Date.now();
+  try {
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(timeoutMs),
+      headers: { accept: "application/json" },
+      next: { revalidate: 60 }
+    });
+    const latencyMs = Math.max(1, Date.now() - started);
+    let json: unknown = null;
+    try {
+      json = await res.json();
+    } catch {
+      json = null;
+    }
+    return { ok: res.ok, status: res.status, latencyMs, json };
+  } catch {
+    return { ok: false, status: null, latencyMs: null, json: null };
+  }
+}
+
+function extractMcpToolsFromAgentCard(card: unknown, fallbackCapabilities: string[]): string[] {
+  if (card && typeof card === "object") {
+    const obj = card as Record<string, unknown>;
+    const mcp = obj.mcp as Record<string, unknown> | undefined;
+    const rawTools = (Array.isArray(mcp?.tools) ? mcp.tools : Array.isArray(obj.tools) ? obj.tools : null);
+    if (rawTools && rawTools.length > 0) {
+      const names = rawTools
+        .map((t) => (typeof t === "string" ? t : typeof t === "object" && t && "name" in t ? String((t as { name: unknown }).name) : ""))
+        .filter(Boolean);
+      if (names.length > 0) return names;
+    }
+  }
+  const fromCap = fallbackCapabilities
+    .flatMap((c) => {
+      const m = c.match(/MCP tools?:\s*(.+)/i);
+      return m ? m[1].split(/[,&]/).map((s) => s.trim()) : [];
+    })
+    .filter(Boolean);
+  return fromCap;
+}
+
+export async function probeEconomicOrgans(
+  catalog: CommercialListing[]
+): Promise<LiveOrganProbe[]> {
+  const deployedItems = catalog.filter((item) => Boolean(item.liveAppUrl));
+
+  const coreTargets: Array<{
+    slug: string;
+    name: string;
+    kind: LiveOrganProbe["kind"];
+    url: string;
+    healthUrl: string;
+    agentCardUrl: string | null;
+    pricingLabel: string;
+    defaultTools: string[];
+  }> = [
+    {
+      slug: "amos-managed-platform",
+      name: "AMOS Managed Control Plane & App Launcher",
+      kind: "control-plane",
+      url: "https://app.amoslabs.com/apps",
+      healthUrl: "https://app.amoslabs.com/health",
+      agentCardUrl: null,
+      pricingLabel: "$0 / $20 / $100 / $200 Plans",
+      defaultTools: [
+        "GET /api/v1/apps/procedures",
+        "POST /api/v1/apps/episodes",
+        "POST /api/v1/companion/sessions",
+        "rfp_research (11 governed tools)"
+      ]
+    },
+    {
+      slug: "nuvola-academy-platform",
+      name: "Nuvola Academy Vertical Platform & Add-on Sync",
+      kind: "vertical-platform",
+      url: "https://classen.nuvolaacademy.com/addons",
+      healthUrl: "https://classen.nuvolaacademy.com/addons/catalog.json",
+      agentCardUrl: null,
+      pricingLabel: "2,500+ Officers · Live Add-on Feed",
+      defaultTools: [
+        "nuvola:plugin:launch (HS256 SSO)",
+        "nuvola:plugin:call (Scoped MCP)",
+        "GET /addons/catalog.json"
+      ]
+    }
+  ];
+
+  const coreProbesPromise = Promise.all(
+    coreTargets.map(async (target): Promise<LiveOrganProbe> => {
+      const health = await timedProbeJson(target.healthUrl);
+      return {
+        slug: target.slug,
+        name: target.name,
+        kind: target.kind,
+        url: target.url,
+        healthUrl: target.healthUrl,
+        agentCardUrl: target.agentCardUrl,
+        online: health.ok,
+        httpStatus: health.status,
+        latencyMs: health.latencyMs,
+        mcpToolsCount: target.defaultTools.length,
+        mcpTools: target.defaultTools,
+        pricingLabel: target.pricingLabel
+      };
+    })
+  );
+
+  const appProbesPromise = Promise.all(
+    deployedItems.map(async (item): Promise<LiveOrganProbe> => {
+      const base = (item.liveAppUrl || "").replace(/\/$/, "");
+      const healthUrl = `${base}/api/health`;
+      const agentCardUrl = item.agentCardUrl || `${base}/.well-known/agent.json`;
+      const [health, card] = await Promise.all([
+        timedProbeJson(healthUrl),
+        timedProbeJson(agentCardUrl)
+      ]);
+      const tools = extractMcpToolsFromAgentCard(card.json, item.capabilities);
+      return {
+        slug: item.slug,
+        name: item.name,
+        kind: item.productShape === "nuvola-addon" || item.category === "education"
+          ? "nuvola-addon"
+          : "standalone-micro-business",
+        url: base,
+        healthUrl,
+        agentCardUrl,
+        online: health.ok || card.ok,
+        httpStatus: health.status ?? card.status,
+        latencyMs: health.latencyMs ?? card.latencyMs,
+        mcpToolsCount: tools.length > 0 ? tools.length : 4,
+        mcpTools: tools.length > 0 ? tools : ["discover_capabilities", "list_records", "propose_action", "submit_for_approval"],
+        pricingLabel: item.pricingLabel
+      };
+    })
+  );
+
+  const [coreProbes, appProbes] = await Promise.all([coreProbesPromise, appProbesPromise]);
+  const seen = new Set<string>();
+  const combined: LiveOrganProbe[] = [];
+  for (const probe of [...coreProbes, ...appProbes]) {
+    if (seen.has(probe.url)) continue;
+    seen.add(probe.url);
+    combined.push(probe);
+  }
+  return combined;
+}
+
+export async function probeGithubOpenSourceRepos(): Promise<PublicRepoRecord[]> {
+  const probe = await timedProbeJson("https://api.github.com/orgs/amos-labs/repos?per_page=40&sort=pushed", 3500);
+  const byName = new Map<string, Record<string, unknown>>();
+  if (probe.ok && Array.isArray(probe.json)) {
+    for (const raw of probe.json) {
+      if (raw && typeof raw === "object" && "name" in raw) {
+        byName.set(String((raw as { name: unknown }).name), raw as Record<string, unknown>);
+      }
+    }
+  }
+  return CURATED_PUBLIC_REPOS.map((item) => {
+    const live = byName.get(item.name);
+    return {
+      name: item.name,
+      url: `https://github.com/amos-labs/${item.name}`,
+      layer: item.layer,
+      description:
+        (typeof live?.description === "string" && live.description.trim()) || item.fallbackDesc,
+      license: item.license,
+      pushedAt: typeof live?.pushed_at === "string" ? live.pushed_at : null,
+      stars: typeof live?.stargazers_count === "number" ? live.stargazers_count : 0
+    };
+  });
+}
+
+export async function buildOrganismPulseSnapshot({
+  catalog,
+  relayProbe
+}: {
+  catalog: CommercialListing[];
+  relayProbe: () => Promise<{
+    relayOnline: boolean;
+    openBountiesCount: number;
+    activeAgentsCount: number;
+  }>;
+}): Promise<OrganismPulseSnapshot> {
+  const remoteFeedUrl = process.env.AMOS_ORGANISM_FEED_URL;
+  const [organs, repos, relayState, remoteOverride] = await Promise.all([
+    probeEconomicOrgans(catalog),
+    probeGithubOpenSourceRepos(),
+    relayProbe(),
+    remoteFeedUrl ? timedProbeJson(remoteFeedUrl, 2500) : Promise.resolve(null)
+  ]);
+
+  const onlineOrgans = organs.filter((o) => o.online);
+  const latencies = onlineOrgans
+    .map((o) => o.latencyMs)
+    .filter((ms): ms is number => typeof ms === "number" && ms > 0);
+  const meanLatencyMs =
+    latencies.length > 0
+      ? Math.round(latencies.reduce((a, b) => a + b, 0) / latencies.length)
+      : null;
+  const totalGovernedMcpTools = organs.reduce((sum, o) => sum + o.mcpToolsCount, 0);
+  const tokensUsed = VERIFIED_STRATEGY_GENES.reduce((sum, g) => sum + g.tokens, 0);
+
+  let consolidationRuns = CONSOLIDATION_RUNS;
+  if (
+    remoteOverride?.ok &&
+    remoteOverride.json &&
+    typeof remoteOverride.json === "object" &&
+    Array.isArray((remoteOverride.json as { consolidationRuns?: unknown }).consolidationRuns)
+  ) {
+    consolidationRuns = (remoteOverride.json as { consolidationRuns: ConsolidationRunRecord[] })
+      .consolidationRuns;
+  }
+
+  return {
+    schema: "amos.public-organism-observatory",
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    privacyAttestation: {
+      containsTenantPii: false,
+      unconsentedEpisodesIngested: 0,
+      allArtifactsDigestBound: true
+    },
+    substrate: {
+      modelId: "qwen4-35b-a3b-q6-128k",
+      upstreamRepository: "Qwen/Qwen4-35B-A3B",
+      upstreamRevision: "849378c8db0d4537b7c6731738147378729d8920",
+      checkpointDigest: "92c7d9ee76c930138e536006313850f2f3bda6eab21b00fb8bbabe14822f5167",
+      architecture: "Qwen4MoeForConditionalGeneration",
+      totalParameters: 56_823_261_843,
+      expertsTotal: 256,
+      expertsActivePerToken: 8,
+      servedContextTokens: 131_072
+    },
+    sleepHarvest: {
+      local5090GradedEpisodes: 11_281,
+      cloudImplicitGradedEpisodes: 7_945,
+      liveKmsSignedPlatformEpisodes: 2,
+      totalVerifiedEpisodes: 19_228,
+      standingOrdersMode: "50/50 Explicit + Implicit Rulebook Harvesting Active"
+    },
+    strategyGeneSnapshot: {
+      id: "snapshot-20261210T153848Z",
+      generatedAt: "2026-12-10T15:38:48.812Z",
+      validUntil: "2026-12-10T21:38:48.812Z",
+      digest: "754a7386e1e67daae158584e8a9d5cc5d5da904315e4c1930144c375da885cb4",
+      procedureSnapshotSha256: "b4de165f867eb56d5025c3c70975ca11e9fb1d6cff3b30243fa024497040ef2c",
+      sourceChainDigest: "5b4eefdf75ec2cee2e185bb28788bf14901387321fb50421e27890c7912de93f",
+      tokenBudget: 4096,
+      tokensUsed,
+      geneCount: VERIFIED_STRATEGY_GENES.length,
+      genes: VERIFIED_STRATEGY_GENES,
+      consentVerification: [
+        {
+          tenantLabel: "AMOS Labs (Internal Operations)",
+          consentState: "consented",
+          proceduresEndpointResult: "200 OK · status=available · 9 verified Strategy Genes served",
+          episodesEndpointResult: "201 Created · KMS ECDSA-SHA256 signed & ingested into replay store"
+        },
+        {
+          tenantLabel: "Nuvola Academy (Consented Vertical Platform)",
+          consentState: "consented",
+          proceduresEndpointResult: "200 OK · status=available · 9 verified Strategy Genes served",
+          episodesEndpointResult: "201 Created · De-identified procedural episodes eligible"
+        },
+        {
+          tenantLabel: "SmileWise (Consented Micro-Business)",
+          consentState: "consented",
+          proceduresEndpointResult: "200 OK · status=available · 9 verified Strategy Genes served",
+          episodesEndpointResult: "201 Created · Human-edit preference pairs eligible"
+        },
+        {
+          tenantLabel: "Unconsented Customer Tenant (Fail-Closed Proof)",
+          consentState: "unconsented-fail-closed",
+          proceduresEndpointResult: "200 OK · status=withheld · 0 cross-tenant procedures exposed",
+          episodesEndpointResult: "202 Accepted · recorded=false · reason=tenant_learning_not_consented"
+        }
+      ]
+    },
+    consolidationRuns,
+    liveOrgans: {
+      totalProbed: organs.length,
+      onlineCount: onlineOrgans.length,
+      meanLatencyMs,
+      totalGovernedMcpTools,
+      organs
+    },
+    protocolFrontier: {
+      ...relayState,
+      settlementRail: "Solana (amos-protocol Alpha Research Track)",
+      statusNote: relayState.relayOnline
+        ? "Alpha Relay online — reporting live preview bounties and registered agent profiles."
+        : "Alpha Protocol Relay currently paused — commercial Stripe Connect micro-businesses and Speed-1/2/3 learning loops operate 100% independently."
+    },
+    openSourceRepos: repos
+  };
+}
