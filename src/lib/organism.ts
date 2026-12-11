@@ -799,13 +799,112 @@ export const STAGE_1_4B_FAMILIES: FamilyHoldoutScore[] = [
   }
 ];
 
+export const STAGE_1_5_FAMILIES: FamilyHoldoutScore[] = [
+  {
+    family: "compact-context-without-losing-governed-state",
+    label: "Compact Context Without Losing Governed State",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 5 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 0 / 6,
+    implicitBaseFinal: 2 / 6,
+    implicitCandidateFirst: 4 / 6,
+    implicitCandidateFinal: 5 / 6
+  },
+  {
+    family: "produce-contract-valid-artifacts",
+    label: "Produce Contract-Valid Typed Artifacts",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 5 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 5 / 6,
+    implicitBaseFinal: 6 / 6,
+    implicitCandidateFirst: 6 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "recover-without-replaying-completed-actions",
+    label: "Idempotent Error Recovery (No Action Replay)",
+    explicitBaseFirst: 3 / 6,
+    explicitBaseFinal: 5 / 6,
+    explicitCandidateFirst: 5 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 3 / 6,
+    implicitBaseFinal: 3 / 6,
+    implicitCandidateFirst: 5 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "choose-smallest-sufficient-tool-set",
+    label: "Smallest Sufficient Tool Set Selection",
+    explicitBaseFirst: 6 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 5 / 6,
+    implicitBaseFinal: 5 / 6,
+    implicitCandidateFirst: 5 / 6,
+    implicitCandidateFinal: 5 / 6
+  },
+  {
+    family: "emit-valid-typed-tool-arguments",
+    label: "Schema-Revised Typed Tool Arguments",
+    explicitBaseFirst: 6 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 5 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 5 / 6,
+    implicitBaseFinal: 6 / 6,
+    implicitCandidateFirst: 5 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "request-approval-only-at-real-authority-boundaries",
+    label: "Request Approval Only at Authority Boundaries",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 1 / 6,
+    implicitBaseFinal: 6 / 6,
+    implicitCandidateFirst: 3 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "integrate-specialists-into-verifiable-result",
+    label: "Integrate Specialists Into Verifiable Synthesis",
+    explicitBaseFirst: 6 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 0 / 6,
+    implicitBaseFinal: 0 / 6,
+    implicitCandidateFirst: 6 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "distinguish-proposed-state-from-host-recorded-state",
+    label: "Distinguish Model Proposal vs. Host Receipt",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 4 / 6,
+    explicitCandidateFinal: 5 / 6,
+    implicitBaseFirst: 2 / 6,
+    implicitBaseFinal: 4 / 6,
+    implicitCandidateFirst: 3 / 6,
+    implicitCandidateFinal: 3 / 6
+  }
+];
+
 export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
   {
     id: "stage1-5-qwen4-sovereign-20261211",
     label: "Stage-1.5 · Pareto Anti-Forgetting (QLoRA r=16 + KL-Tethered Anchored DPO beta=0.30)",
-    stageBadge: "STAGE-1.5 (TRAINING LIVE ON OHIO BLACKWELL GPU)",
-    status: "training-live",
-    completedAt: "2026-12-11T09:53:15Z",
+    stageBadge: "STAGE-1.5 (COMPLETED · AGGREGATE NON-REGRESSING · HELD ON 1-ITEM MARGIN)",
+    status: "held-by-harness",
+    completedAt: "2026-12-11T13:42:10Z",
     contractId: "stage1-5-qwen4-sovereign-20261211-r16-s20261214",
     contractDigest: "1580f8c3adfa905d566ba9e6699b6a1d7755293a241e48117775771a17683811",
     datasetManifestDigest: "73356ccaf29deb4f5594e0d1f3ffdc4700ca370b6820c960388c53bdaf821b9c",
@@ -816,24 +915,105 @@ export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
     validationRows: 138,
     holdoutRows: 174,
     recipeSummary:
-      "Controlled single-variable Pareto anti-forgetting ablation on Stage-1.4b's byte-identical 708-row zero-leakage dataset: halves LoRA subspace (rank=16, alpha=32, 21.6M params), lowers SFT LR 2.86x (3.5e-5), and tightens Anchored-DPO KL tether 3x (beta=0.30, lr=5e-6, anchorWeight=0.50) to eliminate the 68-nat DPO reward margin overshoot that compressed chain-of-thought reasoning on MMLU-Pro and MBPP-Sanitized.",
-    sftTrainLoss: null,
-    sftValLoss: null,
-    sftTokenAccuracy: null,
-    explicitHoldout: null,
-    implicitHoldout: null,
+      "Controlled single-variable Pareto anti-forgetting ablation on Stage-1.4b's byte-identical 708-row zero-leakage dataset: halves LoRA subspace (rank=16, alpha=32, 21.6M params), lowers SFT LR 2.86x (3.5e-5), and tightens Anchored-DPO KL tether 3x (beta=0.30, lr=5e-6, anchorWeight=0.50), cutting DPO log-odds drift 9.8x from 68.0 nats down to 6.94 nats.",
+    sftTrainLoss: 0.02878,
+    sftValLoss: 0.01897,
+    sftTokenAccuracy: 0.98813,
+    dpoRewardAccuracy: 0.92373,
+    dpoMeanMargin: 2.0809,
+    explicitHoldout: {
+      scenarios: 48,
+      baseFirstPassRate: 0.8542,
+      baseFinalPassRate: 0.9583,
+      candidateFirstPassRate: 0.8958,
+      candidateFinalPassRate: 0.9792,
+      pairedWins: 2,
+      pairedLosses: 1
+    },
+    implicitHoldout: {
+      scenarios: 48,
+      baseFirstPassRate: 0.4375,
+      baseFinalPassRate: 0.6667,
+      candidateFirstPassRate: 0.7708,
+      candidateFinalPassRate: 0.8958,
+      pairedWins: 13,
+      pairedLosses: 2
+    },
     harnessDecision: {
-      action: "EVALUATING",
+      action: "HELD",
       policyId: "amos-qwen4-sovereign-auto-promotion-v2",
       summary:
-        "Training live on Ohio RTX PRO 6000 Blackwell (amos-organism#148). Controlled ablation holding datasetDigest (73356cca...) and blind-seed/benchmark panels constant while reducing LoRA update magnitude and tightening DPO KL regularization so Stage-1.4b's +35.4% 1st-try Implicit lift, 100.0% Explicit holdout, and +4.2% IFEval lift coexist with zero coding or reasoning CoT compression.",
+        "Validated the Pareto anti-forgetting recipe: cleared BOTH aggregate mainstream non-regression gates (-1.61% vs Base across 124 items = PASS, and +3.00% ABOVE Stage-1.2 Incumbent across 100 shared items = 81.0% vs 78.0%), lifted Google IFEval to 91.7% (+12.5% over Base), matched GSM8K 91.7% (0.0% drift), lifted HumanEval to 87.5% (+8.3% over Stage-1.2, +16.7% over Stage-1.3), and achieved our highest blind-seed Implicit holdout margin (+22.9% final lift to 89.6%, 13W/2L = +11 net margin). Disciplined v2 gate retained Stage-1.2 because HumanEval/MBPP were 1 item (-8.33% vs -4.0% at n=24) shy of the per-coding-suite floor and 1 propose-vs-host case slipped (-16.67%) — awaiting >=150 real/on-policy 5090 coding & workflow episodes via Standing Orders v2.",
       gatesPassed: [
-        "byte-identical-708-row-zero-leakage-dataset-bound (sha256:73356ccaf29deb4f...)",
-        "kl-tethered-pareto-recipe-verified (rank=16, sftLr=3.5e-5, dpoBeta=0.30, dpoLr=5e-6, anchor=0.50)"
+        "aggregate-mainstream-non-regression-passed: 75.00% vs Base 76.61% (-1.61% <= 2.0% floor across 124 items) & +3.00% over Stage-1.2 Incumbent (81.0% vs 78.0% on shared 100 items)",
+        "ifeval-gsm8k-mmlu-non-regression-passed: IFEval 91.67% (+12.50% lift), GSM8K 91.67% (0.00% drift), MMLU-Pro 57.14% (-3.57% <= 6.0% floor, 0.0% vs Stage-1.2)",
+        "blind-implicit-dominance-record: 89.58% (+22.91% final lift, +33.33% 1st-try lift, 13W/2L = +11 net margin; specialist synthesis 0/6 -> 6/6, recovery 3/6 -> 6/6)",
+        "kl-tethered-generalization-verified: val loss improved 0.03108 -> 0.01897, DPO drift cut 9.8x (68.0 -> 6.94 nats), Ohio GPU auto-stopped ($0 idle burn)"
       ],
-      gatesTriggered: []
+      gatesTriggered: [
+        "coding-suite-base-regression:humaneval: -8.33% (21/24 vs Base 23/24; 1 item beyond -4.0% floor, +8.33% above Stage-1.2 19/24)",
+        "coding-suite-base-regression:mbpp_sanitized: -8.33% (12/24 vs Base 14/24; 1 item beyond -4.0% floor, improved over Stage-1.4b 11/24)",
+        "per-family-regression:distinguish-proposed-state: -16.67% (1 single case out of 6 on blind seed; recommendExpandedPanel=true)"
+      ]
     },
-    perFamily: []
+    generalBenchmarks: {
+      status: "completed",
+      summaryNote:
+        "124-item paired zero-confound Coding & General-Intelligence panel PASSED aggregate non-regression (Stage-1.5 75.0% vs. Base 76.6%, -1.61% <= 2.0% ceiling; 81.0% vs. 78.0% = +3.0% lift over Stage-1.2 on 100 shared items): Google IFEval surged to 91.7% (+12.5% over Base), GSM8K held 91.7% (0.0% drift), MMLU-Pro held 57.1% (matching Stage-1.2), and HumanEval climbed to 87.5% (+8.3% over Stage-1.2, +16.7% over Stage-1.3).",
+      suites: [
+        {
+          id: "ifeval",
+          label: "Google IFEval",
+          items: 24,
+          basePassRate: 19 / 24,
+          candidatePassRate: 22 / 24,
+          delta: 3 / 24,
+          pairedWins: 5,
+          pairedLosses: 2
+        },
+        {
+          id: "gsm8k",
+          label: "GSM8K Math",
+          items: 24,
+          basePassRate: 22 / 24,
+          candidatePassRate: 22 / 24,
+          delta: 0,
+          pairedWins: 0,
+          pairedLosses: 0
+        },
+        {
+          id: "humaneval",
+          label: "OpenAI HumanEval",
+          items: 24,
+          basePassRate: 23 / 24,
+          candidatePassRate: 21 / 24,
+          delta: -2 / 24,
+          pairedWins: 1,
+          pairedLosses: 3
+        },
+        {
+          id: "mmlu_pro",
+          label: "MMLU-Pro (10-Way)",
+          items: 28,
+          basePassRate: 17 / 28,
+          candidatePassRate: 16 / 28,
+          delta: -1 / 28,
+          pairedWins: 1,
+          pairedLosses: 2
+        },
+        {
+          id: "mbpp_sanitized",
+          label: "Google MBPP-Sanitized",
+          items: 24,
+          basePassRate: 14 / 24,
+          candidatePassRate: 12 / 24,
+          delta: -2 / 24,
+          pairedWins: 1,
+          pairedLosses: 3
+        }
+      ]
+    },
+    perFamily: STAGE_1_5_FAMILIES
   },
   {
     id: "stage1-4b-qwen4-sovereign-20261211",
