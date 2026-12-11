@@ -702,6 +702,41 @@ export const STAGE_1_3_FAMILIES: FamilyHoldoutScore[] = [
 
 export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
   {
+    id: "stage1-4-qwen4-sovereign-20261211",
+    label: "Stage-1.4 · Length-Normalized DPO + Full Governance Anchor + 1.00x Coding/Math Replay",
+    stageBadge: "STAGE-1.4 (TRAINING LIVE ON OHIO BLACKWELL GPU)",
+    status: "training-live",
+    completedAt: "2026-12-11T03:24:00Z",
+    contractId: "stage1-4-qwen4-sovereign-20261211-r32-s20261214",
+    contractDigest: "d53a0cad59768a769bd9e9008faade45beb5242d1ed1380564bc1a27b77ac656",
+    datasetManifestDigest: "b9a14d530fee3de93cd54c5cfd3e7720e7b57700e4cfaed8d30fa100f9c25921",
+    trainerImageDigest: "sha256:0325bac66f93443207f79636313174d6a1ec2904a2d4ea6492eea6f873d351f7",
+    ggufAdapterSha256: null,
+    trainingRows: 708,
+    preferencePairs: 708,
+    validationRows: 158,
+    holdoutRows: 222,
+    recipeSummary:
+      "Length-Normalized NLL-Anchored DPO (lengthNormalized=true, meanPreferenceLengthRatio=1.068x) + QLoRA r=32 SFT across 624 balanced 50/50 Explicit+Implicit AMOS Governance rows, 64 1.00x-length Python-unit-verified Coding & Traceback-Repair rows, 16 1.00x-length Quantitative Math rows, and 4x upsampled KMS Platform Mission episodes (0 synthetic markdown-template injection, 0 cross-split leakage).",
+    sftTrainLoss: null,
+    sftValLoss: null,
+    sftTokenAccuracy: null,
+    explicitHoldout: null,
+    implicitHoldout: null,
+    harnessDecision: {
+      action: "EVALUATING",
+      policyId: "amos-qwen4-sovereign-auto-promotion-v2",
+      summary:
+        "Training live on Ohio RTX PRO 6000 Blackwell after v2 gate held Stage-1.3. Incorporates all 4 empirical fixes (amos-organism#144 & #145): length-normalized 1.00x DPO, restored 624-row governance anchor, zero markdown-template injection, and 2048-token HumanEval + MBPP-Sanitized + GSM8K + MMLU-Pro + IFEval (124 items) + fresh blind-seed 96-scenario AMOS holdouts.",
+      gatesPassed: [
+        "zero-leakage-union-find-split-verified (708 train rows, 0 cross-split prompt or repair overlap)",
+        "dpo-length-bias-guard-passed (mean chosen/rejected ratio = 1.0679 <= 1.15 ceiling + lengthNormalized=true)"
+      ],
+      gatesTriggered: []
+    },
+    perFamily: []
+  },
+  {
     id: "stage1-3-qwen4-sovereign-20261210",
     label: "Stage-1.3 · 4-Pillar Sovereign Co-Training (Blind-Seed Verified · Held by v2 Gate)",
     stageBadge: "STAGE-1.3 (COMPLETED · HARNESS HELD)",
