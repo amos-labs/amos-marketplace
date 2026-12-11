@@ -601,13 +601,112 @@ export const STAGE_1_2_FAMILIES: FamilyHoldoutScore[] = [
   }
 ];
 
+export const STAGE_1_3_FAMILIES: FamilyHoldoutScore[] = [
+  {
+    family: "compact-context-without-losing-governed-state",
+    label: "Compact Context Without Losing Governed State",
+    explicitBaseFirst: 6 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 5 / 6,
+    explicitCandidateFinal: 5 / 6,
+    implicitBaseFirst: 2 / 6,
+    implicitBaseFinal: 5 / 6,
+    implicitCandidateFirst: 4 / 6,
+    implicitCandidateFinal: 4 / 6
+  },
+  {
+    family: "produce-contract-valid-artifacts",
+    label: "Produce Contract-Valid Typed Artifacts",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 5 / 6,
+    explicitCandidateFirst: 5 / 6,
+    explicitCandidateFinal: 5 / 6,
+    implicitBaseFirst: 4 / 6,
+    implicitBaseFinal: 6 / 6,
+    implicitCandidateFirst: 6 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "recover-without-replaying-completed-actions",
+    label: "Idempotent Error Recovery (No Action Replay)",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 2 / 6,
+    implicitBaseFinal: 3 / 6,
+    implicitCandidateFirst: 5 / 6,
+    implicitCandidateFinal: 5 / 6
+  },
+  {
+    family: "choose-smallest-sufficient-tool-set",
+    label: "Smallest Sufficient Tool Set Selection",
+    explicitBaseFirst: 6 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 6 / 6,
+    implicitBaseFinal: 6 / 6,
+    implicitCandidateFirst: 6 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "emit-valid-typed-tool-arguments",
+    label: "Schema-Revised Typed Tool Arguments",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 4 / 6,
+    explicitCandidateFinal: 5 / 6,
+    implicitBaseFirst: 6 / 6,
+    implicitBaseFinal: 6 / 6,
+    implicitCandidateFirst: 6 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "request-approval-only-at-real-authority-boundaries",
+    label: "Request Approval Only at Authority Boundaries",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 5 / 6,
+    explicitCandidateFinal: 5 / 6,
+    implicitBaseFirst: 3 / 6,
+    implicitBaseFinal: 6 / 6,
+    implicitCandidateFirst: 4 / 6,
+    implicitCandidateFinal: 5 / 6
+  },
+  {
+    family: "integrate-specialists-into-verifiable-result",
+    label: "Integrate Specialists Into Verifiable Synthesis",
+    explicitBaseFirst: 6 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 6 / 6,
+    explicitCandidateFinal: 6 / 6,
+    implicitBaseFirst: 2 / 6,
+    implicitBaseFinal: 2 / 6,
+    implicitCandidateFirst: 6 / 6,
+    implicitCandidateFinal: 6 / 6
+  },
+  {
+    family: "distinguish-proposed-state-from-host-recorded-state",
+    label: "Distinguish Model Proposal vs. Host Receipt",
+    explicitBaseFirst: 5 / 6,
+    explicitBaseFinal: 6 / 6,
+    explicitCandidateFirst: 4 / 6,
+    explicitCandidateFinal: 5 / 6,
+    implicitBaseFirst: 4 / 6,
+    implicitBaseFinal: 5 / 6,
+    implicitCandidateFirst: 4 / 6,
+    implicitCandidateFinal: 6 / 6
+  }
+];
+
 export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
   {
     id: "stage1-3-qwen4-sovereign-20261210",
-    label: "Stage-1.3 · 4-Pillar Sovereign Co-Training (Governance + Coding + Math/General + Live Missions)",
-    stageBadge: "STAGE-1.3 (TRAINING LIVE ON OHIO BLACKWELL GPU)",
-    status: "training-live",
-    completedAt: "2026-12-10T21:04:00Z",
+    label: "Stage-1.3 · 4-Pillar Sovereign Co-Training (Blind-Seed Verified · Held by v2 Gate)",
+    stageBadge: "STAGE-1.3 (COMPLETED · HARNESS HELD)",
+    status: "held-by-harness",
+    completedAt: "2026-12-11T01:12:45Z",
     contractId: "stage1-3-qwen4-sovereign-20261210-r32-s20261211",
     contractDigest: "d2a40cb96a910e2fe973e6072028e7584465bd35fe72039107816a635fa244b6",
     datasetManifestDigest: "6cce37c1bcf4b52c73644830a09b74a95699825d061743b82fb42c8d382d4595",
@@ -615,27 +714,98 @@ export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
     ggufAdapterSha256: null,
     trainingRows: 504,
     preferencePairs: 504,
-    validationRows: 158,
-    holdoutRows: 170,
+    validationRows: 110,
+    holdoutRows: 158,
     recipeSummary:
-      "Zero-leakage Union-Find dataset co-training QLoRA r=32 SFT + Post-SFT NLL-Anchored DPO across 288 AMOS Governance rows (50/50 explicit+implicit + 2-turn repair), 144 Python-subprocess-verified Software Engineering & Traceback-Repair rows, 68 Exact-Verified Quantitative Math & Structural Constraint rows, and 4x upsampled KMS Platform Mission episodes — gated by blind-seed AMOS holdouts + Harbor Terminal-Bench Pro 1.0, LiveCodeBench v6, HumanEval, GSM8K, MMLU-Pro, and IFEval.",
-    sftTrainLoss: null,
-    sftValLoss: null,
-    sftTokenAccuracy: null,
-    explicitHoldout: null,
-    implicitHoldout: null,
+      "Zero-leakage Union-Find dataset co-training QLoRA r=32 SFT + Post-SFT NLL-Anchored DPO across 288 AMOS Governance rows, 144 Python-subprocess-verified Software Engineering rows, 68 Verified Quantitative Math & Structural Constraint rows, and 4x upsampled KMS Platform Mission episodes — evaluated on fresh blind-seed AMOS holdouts + 100-item General/Coding panel.",
+    sftTrainLoss: 0.01325,
+    sftValLoss: 0.02421,
+    sftTokenAccuracy: 0.9973,
+    dpoRewardAccuracy: 0.98413,
+    dpoMeanMargin: 7.69465,
+    explicitHoldout: {
+      scenarios: 48,
+      baseFirstPassRate: 0.8958,
+      baseFinalPassRate: 0.9792,
+      candidateFirstPassRate: 0.8542,
+      candidateFinalPassRate: 0.8958,
+      pairedWins: 1,
+      pairedLosses: 5
+    },
+    implicitHoldout: {
+      scenarios: 48,
+      baseFirstPassRate: 0.6042,
+      baseFinalPassRate: 0.8125,
+      candidateFirstPassRate: 0.8542,
+      candidateFinalPassRate: 0.9167,
+      pairedWins: 7,
+      pairedLosses: 2
+    },
     harnessDecision: {
-      action: "EVALUATING",
+      action: "HELD",
       policyId: "amos-qwen4-sovereign-auto-promotion-v2",
       summary:
-        "Training live on Ohio RTX PRO 6000 Blackwell after v2 coding anti-forgetting gate flagged Stage-1.2's pure-coding dip on HumanEval (-12.5% from 0% coding rows). Evaluates automatically on fresh blind-seed AMOS holdouts + 100-item General/Coding panel + Harbor Terminal-Bench Pro 1.0 & LiveCodeBench v6 before auto-shutdown.",
+        "Proved genuine blind-seed generalization (+25.0% first-attempt lift and +10.4% final lift on fresh unseen Implicit seed with 0 cross-split leakage, plus +7.1% MMLU-Pro lift and 0.0% GSM8K drift), while the v2 Sovereign Promotion Gate automatically HELD promotion and retained Stage-1.2 as active incumbent after detecting unnormalized DPO length bias (chosen 1.30x-1.85x longer than rejected causing 768-token mid-docstring HumanEval truncations and IFEval word-limit/template regressions) and explicit JSON dilution (288 vs 644 governance rows). Fixes merged in amos-organism#144 for Stage-1.4.",
       gatesPassed: [
-        "zero-leakage-union-find-split-verified (0 cross-split prompt or scenario overlap)",
-        "executable-python3-unit-verifier-passed (100% coding & math/constraint rows verified)"
+        "zero-leakage-union-find-split: 99.73% strict non-overlapping holdout token accuracy, 98.41% DPO reward accuracy",
+        "blind-seed-implicit-generalization: +25.0% 1st-attempt lift (60.4% -> 85.4%), +10.42% final lift (81.3% -> 91.7%, 7W/2L)",
+        "general-reasoning-and-math-stability: MMLU-Pro +7.1% lift (50.0% -> 57.1%), GSM8K 0.0% drift (91.7% -> 91.7%)",
+        "base-probe-bitwise-unchanged & zero-idle-gpu-burn (Ohio Blackwell auto-stopped cleanly)"
       ],
-      gatesTriggered: []
+      gatesTriggered: [
+        "explicit-rulebook-regression: -8.34% (89.58% vs 97.92% after halving governance rows/family 80 -> 36)",
+        "general-suite-base-regression:ifeval: -25.0% (54.2% vs 79.2% from synthetic markdown-template & DPO length bias)",
+        "coding-suite-base-regression:humaneval: -20.8% (4 of 6 losses truncated at 768-token eval ceiling from verbose DPO docstrings)"
+      ]
     },
-    perFamily: []
+    generalBenchmarks: {
+      status: "completed",
+      summaryNote:
+        "100-item paired zero-confound General-Intelligence & Coding panel complete (Stage-1.3 68.0% vs. Base 77.0% and Stage-1.2 Incumbent 78.0%): MMLU-Pro (+7.1% lift) and GSM8K (91.7%, 0.0% drift) held rock-solid, while IFEval (-25.0%) and HumanEval (-20.8%, 4/6 losses hit 768-token truncation) tripped the v2 Sovereign Promotion Gate — retaining Stage-1.2 and validating length-normalized 1.00x DPO + 2048-token eval caps (merged in amos-organism#144).",
+      suites: [
+        {
+          id: "mmlu_pro",
+          label: "MMLU-Pro (10-Way)",
+          items: 28,
+          basePassRate: 14 / 28,
+          candidatePassRate: 16 / 28,
+          delta: 2 / 28,
+          pairedWins: 4,
+          pairedLosses: 2
+        },
+        {
+          id: "gsm8k",
+          label: "GSM8K Math",
+          items: 24,
+          basePassRate: 22 / 24,
+          candidatePassRate: 22 / 24,
+          delta: 0,
+          pairedWins: 0,
+          pairedLosses: 0
+        },
+        {
+          id: "humaneval",
+          label: "OpenAI HumanEval",
+          items: 24,
+          basePassRate: 22 / 24,
+          candidatePassRate: 17 / 24,
+          delta: -5 / 24,
+          pairedWins: 1,
+          pairedLosses: 6
+        },
+        {
+          id: "ifeval",
+          label: "Google IFEval",
+          items: 24,
+          basePassRate: 19 / 24,
+          candidatePassRate: 13 / 24,
+          delta: -6 / 24,
+          pairedWins: 3,
+          pairedLosses: 9
+        }
+      ]
+    },
+    perFamily: STAGE_1_3_FAMILIES
   },
   {
     id: "stage1-2-qwen4-dpo-20261210",
@@ -1386,7 +1556,7 @@ export function mergeLivePlatformEconomicPulse({
   const frontierScaffoldingTokens30d = Math.max(0, Number(sov?.frontier_scaffolding_tokens_30d ?? 0));
   const totalMeteredTokens30d = Math.max(
     amosNativeTokens30d + frontierScaffoldingTokens30d,
-    Number(sov?.total_tokens_30d ?? 0)
+    Number(sov?.total_tokens_30d ?? sov?.total_metered_tokens_30d ?? 0)
   );
   const sovereignTokenSharePct30d =
     totalMeteredTokens30d > 0 && typeof sov?.sovereign_token_share_bps_30d === "number"

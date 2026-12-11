@@ -44,8 +44,9 @@ export default function OrganismDashboardClient({
   const [snapshot, setSnapshot] = useState<OrganismPulseSnapshot>(initialSnapshot);
   const [refreshing, setRefreshing] = useState(false);
   const [autoLive, setAutoLive] = useState(true);
-  // Default to Stage-1.1 (most recent completed run with full 48+48 scorecard) unless Stage-1.2 has completed scores
+  // Default to the active promoted champion (Stage-1.2) while exposing all held & pilot runs in the tabs
   const defaultRunId =
+    snapshot.consolidationRuns.find((r) => r.status === "promoted" && r.explicitHoldout !== null)?.id ??
     snapshot.consolidationRuns.find((r) => r.explicitHoldout !== null)?.id ??
     snapshot.consolidationRuns[0]?.id ??
     "";
