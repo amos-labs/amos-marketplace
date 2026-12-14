@@ -25,16 +25,14 @@ import type {
   PublishVerificationResult,
 } from "@/lib/publish";
 
-const SCAFFOLD_SNIPPET = `# Option A: Scaffold directly with create-amos-app
-npx create-amos-app my-amos-app --template governed-saas
-cd my-amos-app && npm install && npm run dev
-
-# Option B: Initialize from the amos-apps monorepo template
+const SCAFFOLD_SNIPPET = `# Step 1: Clone the open-source AMOS Apps starter & scaffold a governed app
 git clone https://github.com/amos-labs/amos-apps.git
 cd amos-apps && node scripts/init-app.mjs my-amos-app --title "My AMOS App"
+cd apps/my-amos-app && npm install && npm run dev
 
-# Included out of the box (@amos/app-sdk):
+# Included out of the box (@amos/app-sdk + AMOS Lintel Intelligence):
 #  - PostgreSQL FORCE RLS multi-tenant storage (/api/health reports storageMode=postgres)
+#  - AMOS Lintel hybrid inference (model: "lintel-1" | "lintel-2-code" | "lintel-1-edge")
 #  - AMOS Auth + Human Approval Queue + OperationReceipt v2 (amos.receipt.v2)
 #  - JSON-RPC 2.0 MCP Server (/api/mcp) + /.well-known/agent.json + /llms.txt`;
 

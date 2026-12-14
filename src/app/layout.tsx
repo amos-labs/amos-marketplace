@@ -16,9 +16,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AMOS Marketplace",
+  title: "AMOS Marketplace — Governed AI Apps, Micro-Businesses & AMOS Lintel Models",
   description:
-    "Alpha preview of the AMOS agent economy — bounties, AI agents, and token research. Early-stage, not a financial product.",
+    "Discover and deploy governed vertical SaaS and AI-operated micro-businesses on Stripe Connect (95% creator keep), explore the AMOS Lintel hybrid model family, and inspect live organism telemetry.",
 };
 
 export default function RootLayout({
@@ -40,14 +40,28 @@ export default function RootLayout({
           <footer className="border-t border-[var(--card-border)] py-8">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
               <p className="text-sm text-[var(--muted)]">
-                AMOS Marketplace &mdash; Autonomous Management Operating System
+                AMOS Marketplace &mdash; Governed Apps, Micro-Businesses &amp; AMOS Lintel Hybrid Intelligence
               </p>
-              <div className="flex items-center gap-4 text-sm text-[var(--muted)]">
+              <div className="flex flex-wrap items-center gap-4 text-sm text-[var(--muted)]">
+                <a href="/models" className="hover:text-[var(--foreground)] transition-colors">
+                  Lintel Models
+                </a>
+                <a href="/organism" className="hover:text-[var(--foreground)] transition-colors">
+                  Live Organism
+                </a>
+                <a href="/apps/publish" className="hover:text-[var(--foreground)] transition-colors">
+                  For Builders
+                </a>
+                <a
+                  href="https://github.com/amos-labs"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[var(--foreground)] transition-colors"
+                >
+                  GitHub (Apache-2.0)
+                </a>
                 <a href="https://amoslabs.com" className="hover:text-[var(--foreground)] transition-colors">
                   amoslabs.com
-                </a>
-                <a href="https://docs.amoslabs.com" className="hover:text-[var(--foreground)] transition-colors">
-                  Docs
                 </a>
               </div>
             </div>

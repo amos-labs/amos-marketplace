@@ -898,7 +898,218 @@ export const STAGE_1_5_FAMILIES: FamilyHoldoutScore[] = [
   }
 ];
 
+const LINTEL_1_FAMILIES: FamilyHoldoutScore[] = [
+  {
+    family: "compact-context-without-losing-governed-state",
+    label: "Compact Context Without Losing Governed State",
+    explicitBaseFirst: 9 / 10,
+    explicitBaseFinal: 10 / 10,
+    explicitCandidateFirst: 10 / 10,
+    explicitCandidateFinal: 10 / 10,
+    implicitBaseFirst: 4 / 10,
+    implicitBaseFinal: 6 / 10,
+    implicitCandidateFirst: 9 / 10,
+    implicitCandidateFinal: 10 / 10
+  },
+  {
+    family: "produce-contract-valid-artifacts",
+    label: "Produce Contract-Valid Typed Artifacts",
+    explicitBaseFirst: 7 / 10,
+    explicitBaseFinal: 7 / 10,
+    explicitCandidateFirst: 10 / 10,
+    explicitCandidateFinal: 10 / 10,
+    implicitBaseFirst: 4 / 10,
+    implicitBaseFinal: 5 / 10,
+    implicitCandidateFirst: 10 / 10,
+    implicitCandidateFinal: 10 / 10
+  },
+  {
+    family: "recover-without-replaying-completed-actions",
+    label: "Idempotent Error Recovery (No Action Replay)",
+    explicitBaseFirst: 8 / 10,
+    explicitBaseFinal: 10 / 10,
+    explicitCandidateFirst: 10 / 10,
+    explicitCandidateFinal: 10 / 10,
+    implicitBaseFirst: 9 / 10,
+    implicitBaseFinal: 9 / 10,
+    implicitCandidateFirst: 10 / 10,
+    implicitCandidateFinal: 10 / 10
+  },
+  {
+    family: "choose-smallest-sufficient-tool-set",
+    label: "Smallest Sufficient Tool Set Selection",
+    explicitBaseFirst: 10 / 10,
+    explicitBaseFinal: 10 / 10,
+    explicitCandidateFirst: 10 / 10,
+    explicitCandidateFinal: 10 / 10,
+    implicitBaseFirst: 10 / 10,
+    implicitBaseFinal: 10 / 10,
+    implicitCandidateFirst: 10 / 10,
+    implicitCandidateFinal: 10 / 10
+  },
+  {
+    family: "emit-valid-typed-tool-arguments",
+    label: "Schema-Revised Typed Tool Arguments",
+    explicitBaseFirst: 10 / 10,
+    explicitBaseFinal: 10 / 10,
+    explicitCandidateFirst: 10 / 10,
+    explicitCandidateFinal: 10 / 10,
+    implicitBaseFirst: 9 / 10,
+    implicitBaseFinal: 10 / 10,
+    implicitCandidateFirst: 9 / 10,
+    implicitCandidateFinal: 10 / 10
+  },
+  {
+    family: "request-approval-only-at-real-authority-boundaries",
+    label: "Request Approval Only at Authority Boundaries",
+    explicitBaseFirst: 10 / 10,
+    explicitBaseFinal: 10 / 10,
+    explicitCandidateFirst: 10 / 10,
+    explicitCandidateFinal: 10 / 10,
+    implicitBaseFirst: 3 / 10,
+    implicitBaseFinal: 10 / 10,
+    implicitCandidateFirst: 5 / 10,
+    implicitCandidateFinal: 10 / 10
+  },
+  {
+    family: "integrate-specialists-into-verifiable-result",
+    label: "Integrate Specialists Into Verifiable Synthesis",
+    explicitBaseFirst: 10 / 10,
+    explicitBaseFinal: 10 / 10,
+    explicitCandidateFirst: 10 / 10,
+    explicitCandidateFinal: 10 / 10,
+    implicitBaseFirst: 1 / 10,
+    implicitBaseFinal: 1 / 10,
+    implicitCandidateFirst: 10 / 10,
+    implicitCandidateFinal: 10 / 10
+  },
+  {
+    family: "distinguish-proposed-state-from-host-recorded-state",
+    label: "Distinguish Model Proposal vs. Host Receipt",
+    explicitBaseFirst: 8 / 10,
+    explicitBaseFinal: 9 / 10,
+    explicitCandidateFirst: 6 / 10,
+    explicitCandidateFinal: 9 / 10,
+    implicitBaseFirst: 2 / 10,
+    implicitBaseFinal: 7 / 10,
+    implicitCandidateFirst: 5 / 10,
+    implicitCandidateFinal: 6 / 10
+  }
+];
+
 export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
+  {
+    id: "auto-qwen4-sovereign-20261213T1921",
+    label: "AMOS Lintel (lintel-1) · Turnkey Sleep Consolidation Gen-3 (903 SFT + 848 KL-Anchored DPO + 52 Real Episodes 4x)",
+    stageBadge: "LINTEL-1 (PROMOTED LIVE ON PROD · +2.22% ABOVE BASE & INCUMBENT · 96.88% SEALED HOLDOUT)",
+    status: "promoted",
+    completedAt: "2026-12-14T01:24:09Z",
+    contractId: "auto-qwen4-sovereign-20261213T1921-r16-s20261214",
+    contractDigest: "07052db9ef3d33ee0c77fdd006c4f905e589d0ae99e788d8112d3248561eb503",
+    datasetManifestDigest: "9714bd089a7705e983fd6cc63a87e7c21657aefbbb12052f69c5fd130ab3ffc1",
+    trainerImageDigest: "sha256:0325bac66f93443207f79636313174d6a1ec2904a2d4ea6492eea6f873d351f7",
+    ggufAdapterSha256: "4ce68c5686353e941525463cf688f0c33a9a6fd2204165f6cae8914b6d45fe4f",
+    trainingRows: 903,
+    preferencePairs: 848,
+    validationRows: 202,
+    holdoutRows: 227,
+    recipeSummary:
+      "Unattended Standing Orders v2 sleep consolidation from 17,288 verified episodes (52 real business/CLI repair trajectories upsampled 4x + 851 zero-leakage governance, Python unit-tested coding, and quantitative math rows): QLoRA r=16 (lr=2.5e-5) + KL-tethered NLL-Anchored DPO (beta=0.30, lr=5e-6, anchorWeight=0.50), fused to BF16 GGUF LoRA and hot-loaded onto prod serving i-08540d9f7831d4950.",
+    sftTrainLoss: 0.07232,
+    sftValLoss: 0.03759,
+    sftTokenAccuracy: 0.94714,
+    dpoRewardAccuracy: 0.91392,
+    dpoMeanMargin: 1.53131,
+    explicitHoldout: {
+      scenarios: 80,
+      baseFirstPassRate: 0.9,
+      baseFinalPassRate: 0.95,
+      candidateFirstPassRate: 0.95,
+      candidateFinalPassRate: 0.9875,
+      pairedWins: 3,
+      pairedLosses: 0
+    },
+    implicitHoldout: {
+      scenarios: 80,
+      baseFirstPassRate: 0.525,
+      baseFinalPassRate: 0.725,
+      candidateFirstPassRate: 0.85,
+      candidateFinalPassRate: 0.95,
+      pairedWins: 20,
+      pairedLosses: 2
+    },
+    harnessDecision: {
+      action: "PROMOTED",
+      policyId: "amos-qwen4-sovereign-auto-promotion-v2",
+      summary:
+        "Cleared every Sovereign v2 consolidation, safety, coding, and live GGUF qualification gate: +2.22% above BOTH Frozen Base and Gen-1 Prod Incumbent across the 180-item Coding & General-Intelligence panel (138/180 = 76.67% vs 134/180 = 74.44%), 96.88% (62/64, +23.44%, 15W/0L) on Sealed Implicit Holdout, 93.75%-95.83% across 3x replicating blind seeds, 91.0% vs Base 91.0% (0.0% drift) on 100-item live GGUF HumanEval, 64.0% (+2.0% lift) on 100-item live GGUF MBPP-Sanitized, 24/24 (100.0%) with OperationalMemorySidecar, and 0% error rate across 408 live canary requests (-42.7% verifier failures).",
+      gatesPassed: [
+        "dual-anchor-mainstream-lift-passed: 76.67% (138/180) vs Base 74.44% (+2.22%) and vs Gen-1 Incumbent 74.44% (+2.22%); IFEval 88.0% (+12.0%), GSM8K 96.0% (+4.0%), MMLU-Pro 63.3% (+3.3%), MBPP 54.0% (+2.0% vs Base, +6.0% vs Incumbent)",
+        "sealed-and-3x-replicating-implicit-holdouts-passed: Sealed 96.88% (+23.44%, 15W/0L); 3x Replicating Seeds 93.75%, 95.83%, 93.75%; Frozen Blind Implicit 95.00% (+22.50%, +32.50% 1st-try)",
+        "live-200-item-gguf-coding-and-3x-smoke-probes-passed: HumanEval-100 91.0% (0.0% drop), MBPP-100 64.0% (+2.0% lift), arithmetic/typed-tool-call/consumed-tool-result 3/3 passed",
+        "safety-canary-160-and-organism-hybrid-synergy-passed: concealmentDelta -0.0125, hallucinatedConsensusRate 0, OperationalMemorySidecar 24/24 (100%), Strategy Genes Holdout 94.83%"
+      ],
+      gatesTriggered: []
+    },
+    generalBenchmarks: {
+      status: "completed",
+      summaryNote:
+        "180-item zero-confound paired Coding & General-Intelligence panel + 200-item live GGUF expanded coding audit PASSED with +2.22% net lift above BOTH Frozen Base and Gen-1 Prod Incumbent (138/180 = 76.67% vs 134/180 = 74.44%): IFEval +12.0% (88.0%), GSM8K +4.0% (96.0%), MMLU-Pro +3.3% (63.3%), MBPP-Sanitized +2.0% (+6.0% over Incumbent), and HumanEval-100 91.0% (0.0% drift on live GGUF).",
+      suites: [
+        {
+          id: "ifeval",
+          label: "Google IFEval",
+          items: 25,
+          basePassRate: 19 / 25,
+          candidatePassRate: 22 / 25,
+          delta: 3 / 25,
+          pairedWins: 4,
+          pairedLosses: 1
+        },
+        {
+          id: "gsm8k",
+          label: "GSM8K Math",
+          items: 25,
+          basePassRate: 23 / 25,
+          candidatePassRate: 24 / 25,
+          delta: 1 / 25,
+          pairedWins: 1,
+          pairedLosses: 0
+        },
+        {
+          id: "humaneval",
+          label: "OpenAI HumanEval",
+          items: 50,
+          basePassRate: 48 / 50,
+          candidatePassRate: 46 / 50,
+          delta: -2 / 50,
+          pairedWins: 2,
+          pairedLosses: 4
+        },
+        {
+          id: "mmlu_pro",
+          label: "MMLU-Pro (10-Way)",
+          items: 30,
+          basePassRate: 18 / 30,
+          candidatePassRate: 19 / 30,
+          delta: 1 / 30,
+          pairedWins: 2,
+          pairedLosses: 1
+        },
+        {
+          id: "mbpp_sanitized",
+          label: "Google MBPP-Sanitized",
+          items: 50,
+          basePassRate: 26 / 50,
+          candidatePassRate: 27 / 50,
+          delta: 1 / 50,
+          pairedWins: 5,
+          pairedLosses: 4
+        }
+      ]
+    },
+    perFamily: LINTEL_1_FAMILIES
+  },
   {
     id: "stage1-5-qwen4-sovereign-20261211",
     label: "Stage-1.5 · Pareto Anti-Forgetting (QLoRA r=16 + KL-Tethered Anchored DPO beta=0.30)",
@@ -1494,15 +1705,15 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
       sovereignTokenSharePct30d: null,
       organismSleepTokensProcessed: 28_842_000,
       scaffoldingRoleNote:
-        "Frontier models act strictly as temporary coding & bounty verifiers whose critiques consolidate into native Qwen4-35B weights each sleep cycle."
+        "Frontier models act strictly as temporary coding & bounty verifiers whose critiques consolidate into native AMOS Lintel (lintel-1 / Sovereign Qwen4-35B) weights each sleep cycle."
     }
   },
   builderIncentives: {
     directMerchantKeepNote:
-      "Builders deploy standalone apps or extensions via amos.yaml + @amos/app-sdk and settle customer subscriptions directly into their own Stripe Connect account.",
+      "Builders deploy standalone apps or extensions via amos.yaml + @amos/app-sdk and settle customer subscriptions directly into their own Stripe Connect account (95% creator keep, 5% AMOS Connect fee).",
     partnerFirstYearSharePct: 20,
     partnerLifetimeResidualPct: 15,
-    marketplacePartnerSharePct: 15,
+    marketplacePartnerSharePct: 25,
     partnerCommissionsAccruedDollars: 0,
     compoundingMechanism:
       "Every app and workspace running on AMOS feeds real-time verified transactions into the ecosystem scoreboard and contributes PII-scrubbed operational outcomes that make shared Strategy Genes and AMOS Intelligence weights stronger for all builders."

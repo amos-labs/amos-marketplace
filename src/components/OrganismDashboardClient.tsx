@@ -51,6 +51,7 @@ export default function OrganismDashboardClient({
     snapshot.consolidationRuns[0]?.id ??
     "";
   const [selectedRunId, setSelectedRunId] = useState<string>(defaultRunId);
+  const [observatoryTab, setObservatoryTab] = useState<"economics" | "intelligence">("economics");
   const [rulebookView, setRulebookView] = useState<"implicit" | "explicit">("implicit");
   const [geneQuery, setGeneQuery] = useState("");
   const [selectedPhase, setSelectedPhase] = useState<string>("all");
@@ -192,7 +193,10 @@ export default function OrganismDashboardClient({
               </div>
             </div>
             <button
-              onClick={() => setSelectedRunId(liveTrainingRun.id)}
+              onClick={() => {
+                setObservatoryTab("intelligence");
+                setSelectedRunId(liveTrainingRun.id);
+              }}
               className="text-xs font-medium text-purple-200 underline underline-offset-2 hover:text-white shrink-0 self-start sm:self-center"
             >
               Inspect Contract &rarr;
@@ -251,7 +255,60 @@ export default function OrganismDashboardClient({
         </div>
       </section>
 
+      {/* Primary Observatory Mode Switcher: Economics & Business Growth vs. Intelligence & Technical Cortex */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-3 sm:p-4">
+        <div
+          role="tablist"
+          aria-label="Organism Observatory View"
+          className="grid grid-cols-1 sm:grid-cols-2 gap-2 w-full sm:w-auto"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={observatoryTab === "economics"}
+            onClick={() => setObservatoryTab("economics")}
+            className={`inline-flex items-center justify-center sm:justify-start gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${
+              observatoryTab === "economics"
+                ? "bg-emerald-500/15 text-emerald-200 border border-emerald-500/40"
+                : "bg-black/25 text-[var(--muted)] border border-transparent hover:text-[var(--foreground)] hover:bg-white/[0.04]"
+            }`}
+          >
+            <TrendingUp size={16} className="text-emerald-400 shrink-0" />
+            <span>Economics &amp; Business Growth</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={observatoryTab === "intelligence"}
+            onClick={() => setObservatoryTab("intelligence")}
+            className={`inline-flex items-center justify-center sm:justify-start gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors cursor-pointer ${
+              observatoryTab === "intelligence"
+                ? "bg-[var(--accent)]/20 text-purple-100 border border-[var(--accent)]/50"
+                : "bg-black/25 text-[var(--muted)] border border-transparent hover:text-[var(--foreground)] hover:bg-white/[0.04]"
+            }`}
+          >
+            <Cpu size={16} className="text-purple-300 shrink-0" />
+            <span>Intelligence &amp; Technical Cortex</span>
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between sm:justify-end gap-3 px-1">
+          <span className="text-xs text-[var(--muted)]">
+            {observatoryTab === "economics"
+              ? "Showing live MRR, Stripe Connect stream & running micro-businesses"
+              : "Showing 4-speed continual learning, Lintel sleep consolidation & Strategy Genes"}
+          </span>
+          <Link
+            href="/models"
+            className="shrink-0 rounded-lg border border-purple-400/35 bg-purple-500/10 px-3 py-1.5 text-xs font-medium text-purple-200 hover:bg-purple-500/20 transition-colors"
+          >
+            Lintel Models &rarr;
+          </Link>
+        </div>
+      </div>
+
       {/* 1B. Live Economic & Financial Metabolism + Compounding Ecosystem Flywheel */}
+      {observatoryTab === "economics" && (
       <section className="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-[#071915] via-[var(--card)] to-[#101022] p-6 sm:p-8 space-y-7">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-white/10 pb-6">
           <div>
@@ -327,7 +384,7 @@ export default function OrganismDashboardClient({
             </div>
           </div>
           <div className="flex items-center justify-between sm:block">
-            <div className="text-[var(--muted)]">Ecosystem Partner Residual Share</div>
+            <div className="text-[var(--muted)]">OS Compute Partner Residual Share</div>
             <div className="mt-0.5 font-mono text-base font-semibold text-purple-200">
               {snapshot.economicMetabolism.builderIncentives.partnerFirstYearSharePct}% Yr-1 &rarr;{" "}
               {snapshot.economicMetabolism.builderIncentives.partnerLifetimeResidualPct}% Lifetime
@@ -561,8 +618,11 @@ export default function OrganismDashboardClient({
                       / {snapshot.economicMetabolism.builderIncentives.partnerLifetimeResidualPct}%
                       Lifetime Partner Share:
                     </strong>{" "}
-                    Referrals (<code>?ref=aff-…</code>) earn recurring residuals across OS compute
-                    plans and Marketplace apps from an immutable paid-invoice ledger.
+                    Referrals (<code>?ref=aff-…</code>) earn recurring residuals on AMOS-billed OS
+                    compute plans (plus{" "}
+                    {snapshot.economicMetabolism.builderIncentives.marketplacePartnerSharePct}% of
+                    AMOS&apos;s net platform fee on third-party Connect apps) from an immutable
+                    paid-invoice ledger.
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
@@ -687,8 +747,11 @@ export default function OrganismDashboardClient({
           </table>
         </div>
       </section>
+      )}
 
       {/* 2. The 4-Speed Biological & Economic Ratchet */}
+      {observatoryTab === "intelligence" && (
+      <>
       <section>
         <div className="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
@@ -1259,8 +1322,12 @@ export default function OrganismDashboardClient({
           </div>
         </div>
       </section>
+      </>
+      )}
 
       {/* 5. Live Economic Organs Fleet Matrix (Real-Time Server HTTP Probes) */}
+      {observatoryTab === "economics" && (
+      <>
       <section>
         <div className="mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
@@ -1473,6 +1540,8 @@ export default function OrganismDashboardClient({
           </div>
         </div>
       </section>
+      </>
+      )}
     </div>
   );
 }
