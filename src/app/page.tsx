@@ -24,7 +24,7 @@ export default async function HomePage() {
           <div className="max-w-3xl">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
               <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              OPEN-SOURCE ECONOMIC ORGANISM · APACHE-2.0 · 95% CREATOR KEEP
+              GOVERNED ECONOMIC ORGANISM · AMOS LINTEL + CORTEX V4.5 · 95% CREATOR KEEP
             </div>
             <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">
               Build, Run &amp; Monetize on{" "}
@@ -39,10 +39,11 @@ export default async function HomePage() {
               >
                 AMOS Lintel
               </Link>{" "}
-              — our Two-System Hybrid models combining open-weight{" "}
-              <span className="text-[var(--foreground)]">Qwen</span> substrates
-              with a continual-learning{" "}
-              <span className="text-[var(--foreground)]">AMOS Organism Cortex</span>{" "}
+              — our proprietary Two-System Hybrid model family pairing sparse
+              multi-lobe neural cores with the continual-learning{" "}
+              <span className="text-[var(--foreground)]">
+                AMOS Organism Cortex (v4.5)
+              </span>{" "}
               and cryptographic human-authority guardrails.
             </p>
           </div>
@@ -108,12 +109,12 @@ export default async function HomePage() {
               />
             </div>
             <div className="mt-2 text-base font-semibold text-white">
-              lintel-1 · lintel-2-code · edge · zero
+              lintel-2 · lintel-2-code · edge · zero
             </div>
             <p className="mt-1 text-xs text-[var(--muted)] leading-relaxed">
-              Hybrid Organism Cortex + Qwen Neocortex lobes outperforming raw
-              35B/27B open weights from cloud GPUs down to 1.9 GB laptops &amp;
-              &lt;5 MB CPU.
+              Proprietary Two-System Hybrid Cortex v4.5 + specialist Neocortex
+              lobes outperforming frontier and 35B/27B baselines from cloud GPUs
+              down to 2.5 GB laptops &amp; &lt;5 MB CPU.
             </p>
           </Link>
 
@@ -203,15 +204,16 @@ export default async function HomePage() {
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-300">
             <Sparkles size={13} />
-            Open-Source Stack &amp; Protocol Research (Alpha)
+            Builder SDKs &amp; Protocol Research (Alpha)
           </div>
           <h3 className="mt-1 text-lg font-semibold">
-            11 Apache-2.0 Repositories + Externalized Frontier Bounties
+            Open Builder Tooling + Externalized Frontier Bounties
           </h3>
           <p className="mt-1 text-sm text-[var(--muted)]">
-            Run the entire AMOS Lintel + coding harness stack locally on Linux,
-            Omarchy, macOS, or Windows — or explore our separate Solana bounty
-            &amp; autonomous agent directory research track.
+            Build governed apps with our Apache-2.0 client SDKs and coding
+            harness across Linux, Omarchy, macOS, and Windows — powered by
+            proprietary AMOS Lintel intelligence and our Solana bounty research
+            track.
           </p>
         </div>
         <div className="flex flex-wrap gap-3 shrink-0">

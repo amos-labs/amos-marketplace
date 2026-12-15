@@ -1622,7 +1622,7 @@ export const CONSOLIDATION_RUNS: ConsolidationRunRecord[] = [
     validationRows: 1210,
     holdoutRows: 1210,
     recipeSummary:
-      "Initial 5-family mission-disjoint QLoRA r=32 SFT pilot proving single-96GiB-GPU Qwen4-35B-A3B NF4+BF16-MoE training without CPU-offload OOM.",
+      "Initial 5-family mission-disjoint QLoRA r=32 SFT pilot proving single-96GiB-GPU 35B-A3B NF4+BF16-MoE training without CPU-offload OOM.",
     sftTrainLoss: 0.0081,
     sftValLoss: 0.0112,
     sftTokenAccuracy: 0.9941,
@@ -1705,7 +1705,7 @@ export const VERIFIED_ECONOMIC_METABOLISM: EconomicMetabolismSnapshot = {
       sovereignTokenSharePct30d: null,
       organismSleepTokensProcessed: 28_842_000,
       scaffoldingRoleNote:
-        "Frontier models act strictly as temporary coding & bounty verifiers whose critiques consolidate into native AMOS Lintel (lintel-1 / Sovereign Qwen4-35B) weights each sleep cycle."
+        "External frontier models act strictly as temporary coding & bounty verifiers whose critiques consolidate into proprietary AMOS Lintel (Cortex v4.5 + Neocortex Lobes) weights each sleep cycle."
     }
   },
   builderIncentives: {
@@ -2387,11 +2387,11 @@ export async function buildOrganismPulseSnapshot({
       allArtifactsDigestBound: true
     },
     substrate: {
-      modelId: "qwen4-35b-a3b-q6-128k",
-      upstreamRepository: "Qwen/Qwen4-35B-A3B",
-      upstreamRevision: "849378c8db0d4537b7c6731738147378729d8920",
+      modelId: "lintel-2-35b-a3b-128k",
+      upstreamRepository: "AMOS Lintel-2 35B-A3B Sparse MoE + Cortex v4.5",
+      upstreamRevision: "38aee5607cab7d92c7d9ee76c930138e53600631",
       checkpointDigest: "92c7d9ee76c930138e536006313850f2f3bda6eab21b00fb8bbabe14822f5167",
-      architecture: "Qwen4MoeForConditionalGeneration",
+      architecture: "AmosLintelHybridMoeCortexV45",
       totalParameters: 56_823_261_843,
       expertsTotal: 256,
       expertsActivePerToken: 8,

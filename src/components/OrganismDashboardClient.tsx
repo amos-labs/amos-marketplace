@@ -593,9 +593,9 @@ export default function OrganismDashboardClient({
                 Build <em>On</em> AMOS, Earn Directly &amp; Compound Together
               </h3>
               <p className="mt-2 text-xs text-gray-300 leading-relaxed">
-                Code is open-source (<code>Apache-2.0</code>) for zero lock-in, while{" "}
+                App SDKs are open (<code>Apache-2.0</code>) for zero merchant lock-in, while{" "}
                 <strong className="text-white">
-                  building on the live network compounds both revenue and shared intelligence
+                  building on the live network compounds both revenue and proprietary Lintel intelligence
                 </strong>
                 :
               </p>
@@ -665,7 +665,7 @@ export default function OrganismDashboardClient({
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
                   <div className="text-[11px] font-semibold uppercase tracking-widest text-purple-300">
-                    Sovereign Intelligence Telemetry · Native Qwen4-35B vs. Frontier Scaffolding
+                    Sovereign Intelligence Telemetry · Native AMOS Lintel vs. External Frontier Scaffolding
                   </div>
                   <p className="mt-1 text-xs text-gray-300 max-w-3xl">
                     {sov.scaffoldingRoleNote}
@@ -808,7 +808,7 @@ export default function OrganismDashboardClient({
               "2-turn verifier-repair + NLL-Anchored DPO",
               "Auto-promoted or held by immutable harness"
             ]}
-            footer={`Policy: amos-qwen4-auto-promotion-v1`}
+            footer={`Policy: amos-lintel-sovereign-auto-promotion-v2`}
           />
           <SpeedCard
             speed="SPEED-4 · OPEN MARKET"
@@ -1033,7 +1033,7 @@ export default function OrganismDashboardClient({
                       <div className="flex items-center gap-4 text-xs text-[var(--muted)]">
                         <span className="inline-flex items-center gap-1.5">
                           <span className="h-2.5 w-2.5 rounded-sm bg-slate-500 inline-block" />
-                          Qwen4-35B Base
+                          Unadapted 35B Base
                         </span>
                         <span className="inline-flex items-center gap-1.5">
                           <span className="h-2.5 w-2.5 rounded-sm bg-[var(--accent-light)] inline-block" />
