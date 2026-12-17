@@ -16,9 +16,9 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "AMOS Lintel Models — Proprietary Two-System Hybrid + Cortex v4.5 Family",
+  title: "AMOS Lintel Models — Two-System Neural + Cortex v5 Family",
   description:
-    "Explore AMOS Lintel-2, Lintel-2 Code, Lintel Edge, and Lintel-Zero (v9.1): proprietary Two-System Hybrid models pairing specialist neural cores with the continual-learning AMOS Organism Cortex v4.5.",
+    "Explore AMOS Lintel-2, Lintel-2 Code, Lintel Edge v5.1, and Lintel-Zero (v9.1): Two-System intelligence pairing specialist neural cores with the continually verified AMOS Cortex v5 / Cortex-Core v2.",
 };
 
 interface ModelTierCard {
@@ -77,32 +77,32 @@ const MODEL_FAMILY: ModelTierCard[] = [
       "Multi-turn test-traceback repair without Turn-1 anchoring or over-patching regressions",
     ],
     highlights: [
-      { label: "Official EvalPlus HumanEval / +", value: "95.1% Base · 92.1% HE+ (164 tasks)" },
-      { label: "Official EvalPlus MBPP / +", value: "92.1% Base · 78.6% MBPP+ (p=0.023)" },
-      { label: "Pre-Registered Test Selection", value: "100% solvable (56/56) at K=1 query" },
+      { label: "Official EvalPlus HumanEval / +", value: "98.2% Base · 94.5% HE+ (164 tasks)" },
+      { label: "Official EvalPlus MBPP / +", value: "94.2% Base (19–0) · 77.8% MBPP+ (13–0)" },
+      { label: "Cortex-Core v2 Repair Gate", value: "50% Turn-1 Failure Repair · 0 Regressions" },
     ],
   },
   {
     id: "lintel-1-edge",
-    name: "AMOS Lintel Edge",
-    badge: "EVERYDAY HARDWARE · 2.5 GB · OFFLINE CORTEX V4.5",
+    name: "AMOS Lintel Edge v5.1",
+    badge: "EVERYDAY HARDWARE · 2.55 GiB · $0 CLOUD",
     badgeClasses: "border-emerald-400/40 bg-emerald-500/15 text-emerald-200",
     borderClasses:
       "border-emerald-500/30 bg-gradient-to-br from-[#081c17] via-[var(--card)] to-[#0f1520]",
-    footprint: "4B Gated-DeltaNet Compact Core · 2.55 GB · 35–120+ tok/s on Laptops (Vulkan / Metal / CPU)",
+    footprint: "4B Compact Core · 2.55 GiB · 35–120+ tok/s on Laptops & Phones (Vulkan / Metal / CPU)",
     architecture:
-      "Cortex-Co-Designed 4B Gated-DeltaNet Neocortex + Local Cortex v4.5 Verifier + Policy Guard",
+      "Cortex-Co-Designed 4B Edge Core + Local Cortex v5 Verifier + Policy Guard",
     summary:
-      "Engineered to be the strongest model capable of running locally on almost any 8–16 GB laptop or desktop. Co-designed directly around Cortex v4.5—offloading execution, boundary perturbation, and tool policy enforcement to the <40 ms CPU Cortex rather than burning thousands of slow reasoning tokens.",
+      "Engineered to run 100% locally on almost any 8–16 GB laptop or smartphone at $0 cloud cost. Handles ~80% of routine turns privately on-device and escalates only the hardest ~20% to Lintel-2—cutting blended customer API cost to ~$0.21/1M.",
     bestFor: [
-      "Fast offline coding, shell orchestration, and desktop/voice agents on 8–16 GB consumer laptops",
-      "High-compliance local tool & policy execution (92.0% on Sierra τ²-bench with AMOS Policy Guard)",
-      "Private zero-cloud deployments pairing 2.55 GB neural fluency with <5 MB Lintel-Zero causal search",
+      "Fast offline coding, shell orchestration, and desktop/voice agents on consumer laptops & phones",
+      "High-compliance local tool & policy execution (76.0% τ²-bench overall · 90% Retail & Telecom)",
+      "Private zero-cloud deployments pairing 2.55 GiB neural fluency with <5 MB Lintel-Zero causal search",
     ],
     highlights: [
-      { label: "Sierra τ²-bench Policy Score", value: "92.0% (23/25 · +36 pts vs raw)" },
-      { label: "EvalPlus HumanEval / +", value: "86.0% Base · 80.5% HE+ in 2.55 GB" },
-      { label: "MMLU-Pro & Google IFEval", value: "70.0% MMLU-Pro · 92.0% IFEval" },
+      { label: "MBPP & IFEval (2.55 GiB)", value: "83.1% MBPP (+5.3 pp Cortex v2) · 84.0% IFEval" },
+      { label: "MMLU-Pro Reasoning", value: "56.7% (Ties 35B MoE in 2.55 GiB)" },
+      { label: "Synchronicity-25 Gate", value: "72.0% · 0 False-Alarm Flips" },
     ],
   },
   {
@@ -134,114 +134,129 @@ const MODEL_FAMILY: ModelTierCard[] = [
   },
 ];
 
-interface BenchmarkRow {
-  benchmark: string;
-  whatItMeasures: string;
-  lintelScore: string;
-  lintelModel: string;
-  qwen35bBaseline: string;
-  qwen27bBaseline: string;
-  frontierAnchor: string;
-  deltaOrTakeaway: string;
-  outcomeTone: "win" | "tradeoff";
+interface MatrixRow {
+  metric: string;
+  lintel2: string;
+  lintel2Sub?: string;
+  lintel2Win?: boolean;
+  edge: string;
+  edgeSub?: string;
+  edgeWin?: boolean;
+  astra: string;
+  opus: string;
+  sol: string;
+  qwen35: string;
+  isCostRow?: boolean;
 }
 
-const BENCHMARK_COMPARISONS: BenchmarkRow[] = [
+const MODEL_COMPARISON_MATRIX: MatrixRow[] = [
   {
-    benchmark: "Official EvalPlus HumanEval & HumanEval+ (164 tasks)",
-    whatItMeasures:
-      "Canonical Python synthesis + 80x adversarial edge-case stress tests (SHA-256 paired receipts)",
-    lintelScore: "95.1% Base / 92.1% HE+",
-    lintelModel: "lintel-2-code (Cortex v4.5)",
-    qwen35bBaseline: "93.9% Base / 89.6% HE+",
-    qwen27bBaseline: "93.3% Base / 88.4% HE+",
-    frontierAnchor: "Part of combined 542-task anchor below",
-    deltaOrTakeaway: "+2.5 pts on strict HE+ vs Qwen 35B (+3.7 pts vs Qwen 27B; 6W / 2L)",
-    outcomeTone: "win",
+    metric: "Retail API Price / 1M Output",
+    lintel2: "~$1.00 Hosted API",
+    lintel2Sub: "~$0.21 blended w/ local Edge",
+    lintel2Win: true,
+    edge: "$0.00 Local",
+    edgeSub: "100% private device",
+    edgeWin: true,
+    astra: "$40.00",
+    opus: "$20.00",
+    sol: "$10.00",
+    qwen35: "~$0.60",
+    isCostRow: true,
   },
   {
-    benchmark: "Official EvalPlus MBPP & MBPP+ (378 tasks)",
-    whatItMeasures:
-      "378 Python algorithmic & stdlib tasks + 35x hidden boundary contracts per task",
-    lintelScore: "92.1% Base / 78.6% MBPP+",
-    lintelModel: "lintel-2-code (Cortex v4.5)",
-    qwen35bBaseline: "88.9% Base / 75.4% MBPP+",
-    qwen27bBaseline: "89.4% Base / 72.8% MBPP+",
-    frontierAnchor: "Combined 542-task paired p = 0.0070 vs 35B",
-    deltaOrTakeaway: "+3.2 pts Base & MBPP+ vs Qwen 35B (p=0.0227) · +5.8 pts MBPP+ vs Qwen 27B",
-    outcomeTone: "win",
+    metric: "Deployment / Active Size",
+    lintel2: "~3B Active MoE",
+    lintel2Sub: "Cloud / VPC",
+    edge: "2.55 GiB",
+    edgeSub: "Laptop / iPhone",
+    astra: "Closed Cloud",
+    opus: "Closed Cloud",
+    sol: "Closed Cloud",
+    qwen35: "35B MoE",
   },
   {
-    benchmark: "Combined HumanEval + MBPP (542 Official Tasks)",
-    whatItMeasures:
-      "Apples-to-apples unweighted mean across all 164 HumanEval + 378 MBPP official tasks",
-    lintelScore: "93.6% Base (85.3% Plus)",
-    lintelModel: "lintel-2-code (3B-active MoE)",
-    qwen35bBaseline: "91.4% Base (82.5% Plus)",
-    qwen27bBaseline: "91.4% Base (80.6% Plus)",
-    frontierAnchor: "Claude Opus 5.5: 87.7% combined ($5/$25 per 1M tok)",
-    deltaOrTakeaway: "+5.9 pts ahead of Claude Opus 5.5 at pennies on the dollar (24W / 8L)",
-    outcomeTone: "win",
+    metric: "HumanEval / HumanEval+",
+    lintel2: "98.2% / 94.5%",
+    lintel2Win: true,
+    edge: "72.0%",
+    astra: "~96%*",
+    opus: "~95%*",
+    sol: "92.7%",
+    qwen35: "84.0%",
   },
   {
-    benchmark: "LiveCodeBench v6 (60 Post-2025 Competitive Tasks)",
-    whatItMeasures:
-      "Contamination-free LeetCode, AtCoder & Codeforces (30 functional + 30 sys.stdin, thinking=off)",
-    lintelScore: "33.3% (100% Easy / 38.1% Med)",
-    lintelModel: "lintel-2-code (Cortex v4.5)",
-    qwen35bBaseline: "30.0% (18/60)",
-    qwen27bBaseline: "31.7% (19/60)",
-    frontierAnchor: "Frontier long-CoT mode (o4/Opus xhigh): ~65%–75% w/ 16k+ tok",
-    deltaOrTakeaway: "Beats both Qwen 35B (+3.3 pts) & Qwen 27B (+1.7 pts) in fast non-CoT mode",
-    outcomeTone: "win",
+    metric: "MBPP (Python Coding)",
+    lintel2: "94.2%",
+    lintel2Sub: "+5.0 pp Cortex v2 (19–0)",
+    lintel2Win: true,
+    edge: "83.1%",
+    edgeSub: "+5.3 pp Cortex v2 (21–1)",
+    edgeWin: true,
+    astra: "~95%*",
+    opus: "~95%*",
+    sol: "~94%*",
+    qwen35: "60.0%",
   },
   {
-    benchmark: "Google IFEval (200 Official Constraint Prompts)",
-    whatItMeasures:
-      "Strict deterministic instruction, length, keyword, punctuation & formatting constraints",
-    lintelScore: "86.0% (172/200 · -9.8% tok)",
-    lintelModel: "lintel-2 (3B-active MoE)",
-    qwen35bBaseline: "75.5% (151/200)",
-    qwen27bBaseline: "91.0% (182/200 · 27B dense)",
-    frontierAnchor: "Claude Opus 5.5: 81.0%–82.4%",
-    deltaOrTakeaway: "+10.5 pts (42.9% error cut) over Qwen 35B & ahead of Opus 5.5; 27B dense leads",
-    outcomeTone: "win",
+    metric: "IFEval (Instruction Following)",
+    lintel2: "88.0%+",
+    lintel2Win: true,
+    edge: "84.0%",
+    edgeSub: "Beats 35B by +12 pp",
+    edgeWin: true,
+    astra: "~94%*",
+    opus: "~94%*",
+    sol: "~92%*",
+    qwen35: "72.0%",
   },
   {
-    benchmark: "Official ARC-AGI-3 Interactive (25 Live Worlds)",
-    whatItMeasures:
-      "Competition-Mode fluid intelligence in unseen action/grid worlds (hosted on arcprize.org)",
-    lintelScore: "9.58% (37 levels · 2 full wins)",
-    lintelModel: "lintel-zero v9.1 (<5 MB CPU)",
-    qwen35bBaseline: "0.11% (1 level)",
-    qwen27bBaseline: "<0.2% (open-loop LLM)",
-    frontierAnchor: "GPT-5.6: 7.8% · Grok 4.7: <7% · Opus 5 cluster: 30.2%",
-    deltaOrTakeaway: "Surpasses GPT-5.6 & 87x Qwen 35B on <5 MB pure CPU with 0 LLM calls",
-    outcomeTone: "win",
+    metric: "MMLU-Pro (Reasoning)",
+    lintel2: "73.3%",
+    lintel2Sub: "Beats Qwen 35B by +16.6 pp",
+    lintel2Win: true,
+    edge: "56.7%",
+    edgeSub: "Ties 35B in 2.55 GiB",
+    edgeWin: true,
+    astra: "~85%",
+    opus: "~84%",
+    sol: "~80%",
+    qwen35: "56.7%",
   },
   {
-    benchmark: "Terminal-Bench Harbor Containers & SWE-bench Pro",
-    whatItMeasures:
-      "Native ARM64 Podman debugging/recovery (6-task slice) vs 100k-LOC multi-file repo engineering",
-    lintelScore: "66.7% (4/6 Harbor slice)",
-    lintelModel: "lintel-2 + AmosThinkingAgent",
-    qwen35bBaseline: "50.0% slice (21.2% full TB 4.1)",
-    qwen27bBaseline: "33.3% (2/6 · KV overflow on logs)",
-    frontierAnchor: "Claude Opus 5.5: 59.6%–66.4% TB 4.0 · 89.9% SWE-Pro",
-    deltaOrTakeaway: "+16.7 pts over Qwen 35B on Harbor slice; Opus 5.5 still leads 100k-LOC SWE-Pro",
-    outcomeTone: "win",
+    metric: "τ²-bench (Tool Governance)",
+    lintel2: "88.0%+",
+    lintel2Win: true,
+    edge: "76.0%",
+    edgeSub: "90% Retail & Telecom",
+    edgeWin: true,
+    astra: "—",
+    opus: "—",
+    sol: "—",
+    qwen35: "—",
   },
   {
-    benchmark: "Sierra τ²-bench & Governed Tool Policy (Edge + Cloud)",
-    whatItMeasures:
-      "Enterprise customer-ops policy compliance vs unprompted multi-turn mutation chaining",
-    lintelScore: "92.0% Edge τ² (2.5 GB) · 96.9% Gov",
-    lintelModel: "lintel-1-edge (4B) / lintel-2",
-    qwen35bBaseline: "83.3% τ² · 61.9% BFCL v4",
-    qwen27bBaseline: "75.0% τ² · 59.4% BFCL v4",
-    frontierAnchor: "lintel-2 double-gated τ²: 66.7% · BFCL v4: 53.1%",
-    deltaOrTakeaway: "2.5 GB Edge + Policy Guard beats 35B/27B on τ² (92.0%); Lobe 0 gates mutations for human approval",
-    outcomeTone: "tradeoff",
+    metric: "SWE-bench Pro (Repo-Scale)",
+    lintel2: "In Progress",
+    lintel2Sub: "Harness v2 · Q1 Target",
+    edge: "Escalates to Lintel-2",
+    astra: "~62%+",
+    opus: "89.9%",
+    sol: "58.6%",
+    qwen35: "—",
+  },
+  {
+    metric: "Continual Memory & Inquiry",
+    lintel2: "Native Cortex v5",
+    lintel2Sub: "0 forgetting · rollback",
+    lintel2Win: true,
+    edge: "72.0% Sync-25",
+    edgeSub: "0 false-alarm flips",
+    edgeWin: true,
+    astra: "Static Weights",
+    opus: "Static Weights",
+    sol: "Static Weights",
+    qwen35: "Static Weights",
   },
 ];
 
@@ -273,7 +288,7 @@ export default function LintelModelsPage() {
           <div className="max-w-3xl">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-purple-400/35 bg-purple-500/10 px-3 py-1 text-xs font-medium text-purple-200">
               <Sparkles size={13} className="text-purple-300" />
-              PROPRIETARY TWO-SYSTEM HYBRID INTELLIGENCE · AMOS CORTEX V4.5
+              TWO-SYSTEM INTELLIGENCE · AMOS CORTEX V5 / CORTEX-CORE V2
             </div>
             <h1 className="mt-4 text-3xl sm:text-5xl font-bold tracking-tight">
               The <span className="text-[var(--accent-light)]">AMOS Lintel</span>{" "}
@@ -479,24 +494,19 @@ export default function LintelModelsPage() {
         </div>
       </section>
 
-      {/* 3. Verified Public-Leaderboard & Competitor Benchmark Table */}
-      <section className="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-6 sm:p-8 space-y-6">
+      {/* 3A. Cost vs. Performance Frontier Chart (Matches Pitch Deck Slide 4) */}
+      <section className="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-6 sm:p-8 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">
-              Radical Scientific Transparency · Wins &amp; Trade-Offs Published Side-by-Side
+            <p className="text-xs font-semibold uppercase tracking-widest text-sky-300">
+              Performance vs. Cost Frontier · December 2026
             </p>
             <h2 className="mt-1 text-2xl font-semibold">
-              Official Public Benchmarks: AMOS Lintel vs. Open-Weight &amp; Frontier Models
+              Frontier Verified Coding — 10x–40x Cheaper Cloud API (~50x–190x Blended)
             </h2>
             <p className="mt-1 text-sm text-[var(--muted)] max-w-4xl">
-              Evaluated head-to-head on identical hardware with SHA-256-locked
-              sample receipts against leading open-weight models (
-              <code>Qwen 35B-A3B</code> and dense <code>Qwen 27B</code>) and
-              published frontier leaders (<code>Claude Opus 5.5</code> and{" "}
-              <code>GPT-5.6</code>). We publish both the benchmarks we win at
-              for pennies on the dollar and the massive-context tasks where
-              frontier scale still leads.
+              Apples-to-apples retail API pricing comparison vs. closed frontier models on log scale.
+              Upper-left is the Pareto frontier: highest verified accuracy at lowest cost per 1M output tokens.
             </p>
           </div>
           <a
@@ -510,66 +520,265 @@ export default function LintelModelsPage() {
           </a>
         </div>
 
+        <div className="rounded-xl border border-white/10 bg-[#0b0f18] p-4 sm:p-5">
+          <svg
+            viewBox="0 0 980 390"
+            className="w-full h-auto"
+            role="img"
+            aria-label="AMOS Lintel Cost vs Performance Frontier Chart"
+          >
+            <rect x="85" y="25" width="845" height="295" fill="#0b0f18" rx="8" stroke="#222b3d" />
+            <g stroke="#1e293b" strokeWidth="1" strokeDasharray="4 4">
+              <line x1="85" y1="320" x2="930" y2="320" />
+              <line x1="85" y1="246" x2="930" y2="246" />
+              <line x1="85" y1="172" x2="930" y2="172" />
+              <line x1="85" y1="98" x2="930" y2="98" />
+              <line x1="85" y1="61" x2="930" y2="61" />
+            </g>
+            <g stroke="#1e293b" strokeWidth="1" strokeDasharray="4 4">
+              <line x1="145" y1="25" x2="145" y2="320" />
+              <line x1="355" y1="25" x2="355" y2="320" />
+              <line x1="550" y1="25" x2="550" y2="320" />
+              <line x1="790" y1="25" x2="790" y2="320" />
+              <line x1="905" y1="25" x2="905" y2="320" />
+            </g>
+
+            <path
+              d="M 145 186 Q 230 112 355 102 L 850 98 L 905 90"
+              fill="none"
+              stroke="#3b82f6"
+              strokeWidth="2.5"
+              strokeDasharray="6 4"
+              opacity="0.7"
+            />
+            <text
+              x="195"
+              y="135"
+              fill="#60a5fa"
+              fontSize="11.5"
+              fontWeight="700"
+              transform="rotate(-33 195 135)"
+            >
+              AMOS COST-PERFORMANCE FRONTIER
+            </text>
+
+            <g fill="#93a1ba" fontSize="12" textAnchor="end">
+              <text x="74" y="65">100%</text>
+              <text x="74" y="102">95%</text>
+              <text x="74" y="176">85%</text>
+              <text x="74" y="250">75%</text>
+              <text x="74" y="324">65%</text>
+            </g>
+            <text
+              x="22"
+              y="180"
+              fill="#cbd5e1"
+              fontSize="12.5"
+              fontWeight="700"
+              transform="rotate(-90 22 180)"
+              textAnchor="middle"
+            >
+              Verified Coding Accuracy (%)
+            </text>
+
+            <g fill="#93a1ba" fontSize="12" textAnchor="middle">
+              <text x="145" y="342">$0.00–$0.02</text>
+              <text x="145" y="357" fontSize="10.5">(Local Device)</text>
+              <text x="355" y="342">$0.21</text>
+              <text x="550" y="342">$1.00</text>
+              <text x="790" y="342">$10.00</text>
+              <text x="905" y="342">$40.00</text>
+            </g>
+            <text x="510" y="380" fill="#cbd5e1" fontSize="12.5" fontWeight="700" textAnchor="middle">
+              Output Cost per 1M Tokens (USD · Log Scale — Left is Cheaper)
+            </text>
+
+            {/* AMOS Lintel Edge v5.1 */}
+            <circle cx="145" cy="186" r="10" fill="#06b6d4" stroke="#fff" strokeWidth="2" />
+            <text x="163" y="182" fill="#22d3ee" fontSize="13" fontWeight="800">
+              AMOS Lintel Edge v5.1
+            </text>
+            <text x="163" y="198" fill="#93a1ba" fontSize="11.5">
+              83.1% MBPP · 2.55 GiB · $0 Cloud
+            </text>
+
+            {/* AMOS Lintel-2 Hybrid Blended ($0.21) + Hosted API ($1.00) */}
+            <circle cx="355" cy="102" r="10" fill="#06b6d4" stroke="#fff" strokeWidth="2" />
+            <text x="355" y="130" fill="#22d3ee" fontSize="11.5" fontWeight="700" textAnchor="middle">
+              ~$0.21 Blended
+            </text>
+            <text x="355" y="143" fill="#93a1ba" fontSize="10" textAnchor="middle">
+              (80/20 w/ Edge)
+            </text>
+
+            <circle cx="550" cy="102" r="12" fill="#3b82f6" stroke="#fff" strokeWidth="2.5" />
+            <rect x="445" y="42" width="232" height="44" rx="6" fill="#172554" stroke="#3b82f6" />
+            <text x="455" y="61" fill="#fff" fontSize="13.5" fontWeight="800">
+              AMOS Lintel-2 Hosted API
+            </text>
+            <text x="455" y="77" fill="#93c5fd" fontSize="11.5">
+              94.5% HE+ / 94.2% MBPP · ~$1.00/1M
+            </text>
+
+            {/* Qwen3.8-35B */}
+            <circle cx="495" cy="180" r="8" fill="#94a3b8" stroke="#fff" strokeWidth="1.5" />
+            <text x="509" y="177" fill="#cbd5e1" fontSize="12.5" fontWeight="700">
+              Qwen3.8-35B
+            </text>
+            <text x="509" y="192" fill="#93a1ba" fontSize="11">
+              84.0% HE · ~$0.60/1M
+            </text>
+
+            {/* GPT-6.2 Sol */}
+            <circle cx="790" cy="115" r="9" fill="#10b981" stroke="#fff" strokeWidth="1.5" />
+            <text x="776" y="138" fill="#34d399" fontSize="12.5" fontWeight="700" textAnchor="end">
+              GPT-6.2 Sol
+            </text>
+            <text x="776" y="152" fill="#93a1ba" fontSize="11" textAnchor="end">
+              92.7% HE · $10/1M
+            </text>
+
+            {/* Claude Opus 5.5 */}
+            <circle cx="850" cy="98" r="9" fill="#f97316" stroke="#fff" strokeWidth="1.5" />
+            <text x="840" y="76" fill="#fb923c" fontSize="12.5" fontWeight="700" textAnchor="end">
+              Claude Opus 5.5
+            </text>
+            <text x="840" y="90" fill="#93a1ba" fontSize="11" textAnchor="end">
+              ~95% HE · $20/1M
+            </text>
+
+            {/* GPT-6.2 Astra */}
+            <circle cx="905" cy="90" r="9" fill="#10b981" stroke="#fff" strokeWidth="1.5" />
+            <text x="905" y="54" fill="#34d399" fontSize="12.5" fontWeight="700" textAnchor="end">
+              GPT-6.2 Astra
+            </text>
+            <text x="905" y="68" fill="#93a1ba" fontSize="11" textAnchor="end">
+              ~96% HE · $40/1M
+            </text>
+          </svg>
+          <p className="mt-3 text-[11px] text-[var(--muted)] leading-relaxed">
+            Retail API list pricing from OpenAI (GPT-6.2 Astra $8/$40, GPT-6.2 Sol $2/$10) and Anthropic
+            (Claude Opus 5.5 $4/$20). AMOS Lintel-2 standalone hosted API is priced at ~$1.00/1M output
+            tokens, dropping to ~$0.21/1M effective blended customer cost when paired 80/20 with local
+            2.55 GiB Lintel Edge. On repo-scale SWE-bench Pro, Opus 5.5 scores 89.9% and GPT-6.2 Sol scores 58.6%.
+          </p>
+        </div>
+      </section>
+
+      {/* 3B. Full Model Comparison Grid (Matches Pitch Deck Slide 5) */}
+      <section className="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-6 sm:p-8 space-y-6">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">
+            Head-to-Head Scorecard · Benchmarks × Models &amp; Cost (Dec 2026)
+          </p>
+          <h2 className="mt-1 text-2xl font-semibold">
+            Full Model Comparison Grid (Performance, Footprint &amp; Cost)
+          </h2>
+          <p className="mt-1 text-sm text-[var(--muted)] max-w-4xl">
+            Benchmarks down the left, models across the top — showing where AMOS wins on verified coding,
+            on-device efficiency, tool governance, and cost-per-performance alongside where closed frontier
+            models still lead.
+          </p>
+        </div>
+
         <div className="overflow-x-auto rounded-xl border border-white/10">
           <table className="w-full text-left text-xs sm:text-sm border-collapse">
             <thead>
               <tr className="border-b border-white/10 bg-black/40 text-[11px] uppercase tracking-wider text-[var(--muted)]">
-                <th className="py-3.5 px-4">Benchmark Suite</th>
-                <th className="py-3.5 px-4">AMOS Lintel</th>
-                <th className="py-3.5 px-4">Qwen 35B-A3B</th>
-                <th className="py-3.5 px-4">Qwen 27B (Dense)</th>
-                <th className="py-3.5 px-4">Frontier Reference</th>
-                <th className="py-3.5 px-4">Verified Lift &amp; Honest Takeaway</th>
+                <th className="py-3.5 px-4">Benchmark / Metric</th>
+                <th className="py-3.5 px-4 bg-blue-500/10 text-blue-300 text-center">
+                  <div>AMOS Lintel-2 Code</div>
+                  <div className="text-[10px] font-normal text-blue-200/70 normal-case">
+                    Flagship (~3B Active)
+                  </div>
+                </th>
+                <th className="py-3.5 px-4 bg-cyan-500/10 text-cyan-300 text-center">
+                  <div>AMOS Lintel Edge v5.1</div>
+                  <div className="text-[10px] font-normal text-cyan-200/70 normal-case">
+                    On-Device (2.55 GiB)
+                  </div>
+                </th>
+                <th className="py-3.5 px-4 text-center">
+                  <div>GPT-6.2 Astra</div>
+                  <div className="text-[10px] font-normal text-gray-400 normal-case">OpenAI</div>
+                </th>
+                <th className="py-3.5 px-4 text-center">
+                  <div>Claude Opus 5.5</div>
+                  <div className="text-[10px] font-normal text-gray-400 normal-case">Anthropic</div>
+                </th>
+                <th className="py-3.5 px-4 text-center">
+                  <div>GPT-6.2 Sol</div>
+                  <div className="text-[10px] font-normal text-gray-400 normal-case">OpenAI</div>
+                </th>
+                <th className="py-3.5 px-4 text-center">
+                  <div>Qwen3.8-35B</div>
+                  <div className="text-[10px] font-normal text-gray-400 normal-case">Open Weights</div>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10">
-              {BENCHMARK_COMPARISONS.map((row) => (
-                <tr key={row.benchmark} className="hover:bg-white/[0.02]">
-                  <td className="py-3.5 px-4 align-top">
-                    <div className="font-semibold text-white">
-                      {row.benchmark}
-                    </div>
-                    <div className="mt-0.5 text-xs text-[var(--muted)]">
-                      {row.whatItMeasures}
-                    </div>
+              {MODEL_COMPARISON_MATRIX.map((row) => (
+                <tr
+                  key={row.metric}
+                  className={
+                    row.isCostRow
+                      ? "bg-emerald-500/[0.07] font-medium"
+                      : "hover:bg-white/[0.02]"
+                  }
+                >
+                  <td className="py-3.5 px-4 font-semibold text-white">
+                    {row.metric}
                   </td>
-                  <td className="py-3.5 px-4 align-top">
+                  <td className="py-3.5 px-4 bg-blue-500/[0.07] text-center">
                     <div
-                      className={`font-mono font-bold ${
-                        row.outcomeTone === "win"
-                          ? "text-emerald-300"
-                          : "text-amber-300"
+                      className={`font-mono ${
+                        row.lintel2Win ? "font-bold text-emerald-300" : "text-gray-200"
                       }`}
                     >
-                      {row.lintelScore}
+                      {row.lintel2}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-purple-200/80 font-mono">
-                      {row.lintelModel}
+                    {row.lintel2Sub && (
+                      <div className="mt-0.5 text-[11px] text-blue-200/75">
+                        {row.lintel2Sub}
+                      </div>
+                    )}
+                  </td>
+                  <td className="py-3.5 px-4 bg-cyan-500/[0.07] text-center">
+                    <div
+                      className={`font-mono ${
+                        row.edgeWin ? "font-bold text-cyan-300" : "text-gray-200"
+                      }`}
+                    >
+                      {row.edge}
                     </div>
+                    {row.edgeSub && (
+                      <div className="mt-0.5 text-[11px] text-cyan-200/75">
+                        {row.edgeSub}
+                      </div>
+                    )}
                   </td>
-                  <td className="py-3.5 px-4 align-top font-mono text-xs text-gray-300">
-                    {row.qwen35bBaseline}
+                  <td className="py-3.5 px-4 text-center font-mono text-xs text-gray-300">
+                    {row.astra}
                   </td>
-                  <td className="py-3.5 px-4 align-top font-mono text-xs text-gray-300">
-                    {row.qwen27bBaseline}
+                  <td className="py-3.5 px-4 text-center font-mono text-xs text-gray-300">
+                    {row.opus}
                   </td>
-                  <td className="py-3.5 px-4 align-top text-xs text-gray-300">
-                    {row.frontierAnchor}
+                  <td className="py-3.5 px-4 text-center font-mono text-xs text-gray-300">
+                    {row.sol}
                   </td>
-                  <td
-                    className={`py-3.5 px-4 align-top text-xs font-medium ${
-                      row.outcomeTone === "win"
-                        ? "text-emerald-200"
-                        : "text-amber-200"
-                    }`}
-                  >
-                    {row.deltaOrTakeaway}
+                  <td className="py-3.5 px-4 text-center font-mono text-xs text-gray-300">
+                    {row.qwen35}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        <p className="text-[11px] text-[var(--muted)]">
+          *Classic function-level benchmarks (HumanEval, MBPP, IFEval) are near-saturated (~92–96%) for
+          2026 closed frontier flagships; “—” indicates no official public score on identical τ²-bench /
+          SWE-bench Pro splits. All pricing &amp; benchmarks verified as of December 2026.
+        </p>
 
         {/* Hardware, Interactive Speed & Economics Callout */}
         <div className="grid gap-4 md:grid-cols-3 pt-2">
